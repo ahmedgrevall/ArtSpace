@@ -1,7 +1,5 @@
-import type { Metadata } from 'next';
+import type {Metadata} from 'next';
 import Link from 'next/link';
 import './globals.css';
-export const metadata: Metadata = {title:{default:'ArtSpace — Art belongs to everyone',template:'%s | ArtSpace'},description:'A space for creativity, culture and community.'};
-export default function RootLayout({children}:{children:React.ReactNode}) {
-return <html lang="en"><body><header><Link className="brand" href="/">art<span>space.</span></Link><nav aria-label="Main navigation"><Link href="/about">About</Link><Link href="/programme">Programme</Link><Link href="/gallery">Gallery</Link><Link href="/contact">Get involved ↗</Link></nav></header>{children}<footer><Link className="brand" href="/">art<span>space.</span></Link><p>Creativity. Culture. Community.</p><small>© {new Date().getFullYear()} ArtSpace</small></footer></body></html>
-}
+export const metadata:Metadata={title:{default:'ArtSpace — Explore art and culture',template:'%s | ArtSpace'},description:'A space for creativity, culture and community.'};
+export default function RootLayout({children}:{children:React.ReactNode}){return <html lang="en"><body><header className="museum-header"><Link className="brand" href="/">ArtSpace</Link><div className="header-actions"><Link href="/programme" className="ticket">What's on ↗</Link><Link className="visit-link" href="/contact">Visit us</Link><details className="museum-menu"><summary>Menu <span>☰</span></summary><nav aria-label="Main navigation"><Link href="/">Home</Link><Link href="/about">About us</Link><Link href="/programme">Programme</Link><Link href="/gallery">Gallery</Link><Link href="/contact">Contact</Link></nav></details></div></header>{children}<footer><Link className="brand" href="/">ArtSpace</Link><p>Creativity. Culture. Community.</p><small>© {new Date().getFullYear()} ArtSpace</small></footer></body></html>}
