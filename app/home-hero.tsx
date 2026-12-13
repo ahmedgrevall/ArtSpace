@@ -12,31 +12,54 @@ export function HomeHero() {
   const [paused, setPaused] = useState(false);
 
   useEffect(() => {
+    const el = stage.current;
+    const pin = el?.firstElementChild;
+    if (!el || !pin) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const compact = window.matchMedia("(max-width: 679px)");
+    const values = new Map<string, string>();
+    let top = 0;
+    let height = 1;
+    let width = 1;
     let frame = 0;
+    const set = (property: string, value: string) => {
+      if (values.get(property) === value) return;
+      values.set(property, value);
+      el.style.setProperty(property, value);
+    };
     const update = () => {
-      const el = stage.current;
-      if (!el) return;
-      const r = el.getBoundingClientRect();
-      const viewport = el.firstElementChild?.clientHeight ?? window.innerHeight;
-      const s = Math.max(0, -r.top) / viewport;
-      const small = window.innerWidth < 680;
-      const points = small ? [0.15, 0.45, 1.19, 1.54] : [0.35, 0.83, 1.74, 2.21];
-      const scale = s < 0.52
-        ? mix(points[0], points[1], between(s, 0, 0.52))
-        : s < 1.14 ? mix(points[1], points[2], between(s, 0.52, 1.14))
-        : mix(points[2], points[3], between(s, 1.14, 1.48));
-      const title = between(s, 1.18, 1.62);
-      const cue = 1 - between(s, 0.16, 0.49);
-      el.style.setProperty("--aperture", scale * (small ? Math.max(window.innerWidth, viewport) : Math.max(window.innerWidth * .82, Math.min(window.innerWidth, viewport * 1.44))) + "px");
-      el.style.setProperty("--title-progress", String(title));
-      el.style.setProperty("--shade", String(between(s, 1.18, 2.20) * 0.44));
-      el.style.setProperty("--cue", String(cue));
-      el.style.setProperty("--scene-drift", (1.06 - Math.min(s * 0.035, 0.06)).toFixed(3));
+      frame = 0;
+      if (reduced.matches) return;
+      const s = Math.max(0, window.scrollY - top) / height;
+      const mobile = compact.matches;
+      // Keep the same sequence on mobile, but remove most of the pinned hold.
+      const travel = mobile ? s * 1.67 : s;
+      const scale = travel < 0.52
+        ? mix(mobile ? .15 : .35, mobile ? .45 : .83, between(travel, 0, .52))
+        : travel < 1.14
+          ? mix(mobile ? .45 : .83, mobile ? 1.19 : 1.74, between(travel, .52, 1.14))
+          : mix(mobile ? 1.19 : 1.74, mobile ? 1.54 : 2.21, between(travel, 1.14, 1.48));
+      const base = mobile ? Math.max(width, height) : Math.max(width * .82, Math.min(width, height * 1.44));
+      const cue = 1 - between(travel, .16, .49);
+      // After the mobile aperture fills the stage, stop masking the playing video.
+      const full = mobile && travel >= 1.48;
+      if ((el.dataset.full === "true") !== full) el.dataset.full = String(full);
+      if ((el.dataset.cueHidden === "true") !== (cue === 0)) el.dataset.cueHidden = String(cue === 0);
+      if (!full) set("--aperture", Math.round(scale * base) + "px");
+      set("--title-progress", between(travel, 1.18, 1.62).toFixed(3));
+      set("--shade", (between(travel, 1.18, 2.20) * .44).toFixed(3));
+      set("--cue", cue.toFixed(3));
+      if (!mobile) set("--scene-drift", (1.06 - Math.min(s * .035, .06)).toFixed(3));
     };
     const schedule = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(update);
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    const measure = () => {
+      // Only measure on layout changes, not on every swipe frame.
+      top = el.getBoundingClientRect().top + window.scrollY;
+      height = Math.max(1, pin.clientHeight);
+      width = document.documentElement.clientWidth;
+      schedule();
     };
     const onMotionChange = () => {
       if (reduced.matches) {
@@ -45,16 +68,23 @@ export function HomeHero() {
       } else {
         void film.current?.play().catch(() => setPaused(true));
       }
-      schedule();
+      measure();
     };
+    const size = new ResizeObserver(measure);
+    size.observe(pin);
     onMotionChange();
     window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
+    window.addEventListener("resize", measure, { passive: true });
+    window.addEventListener("pageshow", measure);
+    compact.addEventListener("change", measure);
     reduced.addEventListener("change", onMotionChange);
     return () => {
       cancelAnimationFrame(frame);
+      size.disconnect();
       window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
+      window.removeEventListener("resize", measure);
+      window.removeEventListener("pageshow", measure);
+      compact.removeEventListener("change", measure);
       reduced.removeEventListener("change", onMotionChange);
     };
   }, []);
