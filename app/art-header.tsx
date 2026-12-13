@@ -48,10 +48,10 @@ export function ArtHeader() {
       <div className="art-mast-left" inert={condensed}><Link className="art-ticket" href="/programme">Programme</Link><Link className="art-visit-head" href="/#visit">Plan your visit <span aria-hidden="true">→</span></Link></div>
       <Link href="/" aria-label="ArtSpace home" className="art-brand" inert={condensed}><ArtMark /></Link>
       <div className="art-mast-right">
-        <button className="art-icon-button art-search-button" type="button" aria-label="Search" aria-haspopup="dialog" inert={condensed} onClick={() => {setQ(""); setPanel("search");}}>
-          <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="16.5" cy="16.5" r="12.5"/><path d="m26 26 12 12"/></svg>
+        <button className="art-icon-button art-search-button" type="button" aria-label="Search" aria-haspopup="dialog" aria-controls="art-navigation" aria-expanded={panel === "search"} inert={condensed} onClick={() => {setQ(""); setPanel("search");}}>
+          <svg viewBox="0 0 44 34" aria-hidden="true"><circle cx="17" cy="14" r="11"/><path d="m25 22 9 9"/></svg>
         </button>
-        <button ref={toggleRef} className="art-menu-toggle" type="button" aria-label="Menu" aria-expanded={panel === "menu"} aria-controls="art-navigation" onClick={() => setPanel("menu")}><i/><i/><i/></button>
+        <button ref={toggleRef} className="art-menu-toggle" type="button" aria-label="Menu" aria-expanded={panel === "menu"} aria-controls="art-navigation" onClick={() => setPanel("menu")}><i aria-hidden="true"/><i aria-hidden="true"/><i aria-hidden="true"/></button>
       </div>
     </header>
     <dialog ref={panelRef} id="art-navigation" className="art-navigation" aria-label={panel === "search" ? "Search ArtSpace" : "ArtSpace menu"}
@@ -60,7 +60,7 @@ export function ArtHeader() {
       <div className="art-dialog-top">
         <Link href="/" aria-label="ArtSpace home" onClick={() => setPanel(null)}><ArtMark /></Link>
         {panel === "menu" && <button type="button" className="art-outline" onClick={() => {setQ("");setPanel("search");}}>Search</button>}
-        <button type="button" className="art-close" aria-label="Close navigation" onClick={() => setPanel(null)}>×</button>
+        <button type="button" className="art-close" aria-label="Close navigation" onClick={() => setPanel(null)}><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M5 5l34 34M39 5 5 39"/></svg></button>
       </div>
       {panel === "search" ? <div className="art-site-search"><label htmlFor="art-search">Search ArtSpace</label><input id="art-search" ref={searchRef} type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Search pages" /><div aria-live="polite">{found.length ? found.map(l => <Link key={l.href} href={l.href} onClick={() => setPanel(null)}>{l.name} →</Link>) : <p>No pages match that search.</p>}</div></div>
         : <nav className="art-menu-links" aria-label="Main navigation">{links.map(l => <Link key={l.href} href={l.href} onClick={() => setPanel(null)}>{l.name} <span aria-hidden="true">→</span></Link>)}</nav>}
