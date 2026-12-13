@@ -1,0 +1,1 @@
+export const metadata={title:'Programme'};export default function Programme(){return <main className="inner"><p className="eyebrow">WHAT'S ON</p><h1>Make something.</h1><p className="intro">Explore the possibilities of workshops, exhibitions and creative gatherings.</p><p>Programme dates and booking details will be added here.</p></main>}

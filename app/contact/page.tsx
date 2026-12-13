@@ -1,0 +1,1 @@
+export const metadata={title:'Get involved'};export default function Contact(){return <main className="inner"><p className="eyebrow">LET'S CONNECT</p><h1>Make space together.</h1><p className="intro">Interested in collaborating, exhibiting or taking part in creative activities?</p><p>Contact details and participation information will be published here.</p></main>}
