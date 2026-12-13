@@ -12,3 +12,7 @@ The reference is the [Nordiska museet English homepage](https://www.nordiskamuse
 | Accessibility | Motion controls present on hero and marquee | Keyboard-operable pause, menu dialog, Escape, focus states, skip link, and reduced-motion layout |
 
 Differences include the film and photography, ArtSpace wording, typeface and logo, links and visitor information, the mouse cursor, and approximated interpolation between sampled scroll positions. Ordinary browser scrolling is retained so keyboard and scrollbar navigation work. No exact visual equivalence is claimed.
+
+## Typography
+
+The reference styles identify Mabry Pro for the hero and Domaine Text for body prose. The public repository ships Hanken Grotesk and Newsreader as open-license alternatives, not as the original or exact faces. The hero uses a medium weight, uppercase lettering, looser tracking and proportionate line-height informed by the reference, with a mobile size adjusted for the longer ArtSpace title. Any commercial replacements need a licence for the intended site and a deployment method that does not redistribute the font files through this public repository.
