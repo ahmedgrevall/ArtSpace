@@ -1,4 +1,5 @@
 import { JournalRail } from "./longsight-journal";
+import { ProgrammeArrow } from "./programme-arrow";
 import styles from "./longsight-programme.module.css";
 
 const official = "https://www.longsightartspace.org.uk";
@@ -20,9 +21,9 @@ function Graphic({ art }: { art: string }) {
 export function LongsightProgramme() {
   return <div className={styles.programme}>
     <nav id="visit" className={styles.quick} aria-label="Plan your visit">
-      <a href={official + "/visit-contact"}>Plan your visit <span aria-hidden="true">↗</span></a>
-      <a href="#events">See what’s on <span aria-hidden="true">↓</span></a>
-      <a href={official + "/hire"}>Hire the space <span aria-hidden="true">↗</span></a>
+      <a href={official + "/visit-contact"}>Plan your visit <ProgrammeArrow direction="out" /></a>
+      <a href="#events">See what’s on <ProgrammeArrow direction="down" /></a>
+      <a href={official + "/hire"}>Hire the space <ProgrammeArrow direction="out" /></a>
     </nav>
     <section className={styles.exhibitions} id="exhibitions" aria-labelledby="las-exhibition-heading">
       <header className={styles.heading}>
@@ -37,7 +38,7 @@ export function LongsightProgramme() {
           </article>
         </li>)}
       </ul>
-      <div className={styles.ctaRow}><a href={official + "/about"}>Explore the archive <span aria-hidden="true">↗</span></a></div>
+      <div className={styles.ctaRow}><a href={official + "/about"}>Explore the archive <ProgrammeArrow direction="out" /></a></div>
     </section>
     <section className={styles.events} id="events" aria-labelledby="las-events-heading">
       <header className={styles.heading}>
@@ -49,11 +50,11 @@ export function LongsightProgramme() {
           <a className={styles.eventRow} href={event.href}>
             <span className={styles.eventLabel}>{event.label}</span>
             <Graphic art={event.art} />
-            <div className={styles.eventCopy}><h3>{event.title} <span aria-hidden="true">↗</span></h3><p>{event.detail}</p></div>
+            <div className={styles.eventCopy}><h3>{event.title} <ProgrammeArrow direction="out" /></h3><p>{event.detail}</p></div>
           </a>
         </li>)}
       </ul>
-      <div className={styles.ctaRow}><a href={official + "/whats-on"}>Official programme <span aria-hidden="true">↗</span></a></div>
+      <div className={styles.ctaRow}><a href={official + "/whats-on"}>Official programme <ProgrammeArrow direction="out" /></a></div>
     </section>
     <JournalRail />
   </div>;

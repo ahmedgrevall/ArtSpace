@@ -36,7 +36,8 @@
 .eventRow { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:start; gap:calc(var(--gutter) * 2); padding:var(--gutter) 0; border-block-start:1px solid #14111580; text-decoration:none; }
 .eventRow:hover h3 { text-decoration:underline; text-underline-offset:.09em; }
 .eventLabel { font-size:clamp(18px,2.15vw,31px); letter-spacing:-.038em; line-height:1.08; }
-.eventCopy h3 span { display:inline-block; font-size:.58em; vertical-align:top; }
+.eventCopy h3 svg { font-size:.62em; vertical-align:.19em; }
+.quick svg, .ctaRow svg { flex-shrink:0; }
 .graphic { position:relative; isolation:isolate; overflow:hidden; aspect-ratio:1.7; background:var(--ground); }
 .graphic i { display:block; position:absolute; inset:auto; transform:var(--transform); transition:transform .42s cubic-bezier(.24,.7,.23,1); }
 .graphic i:first-child { width:61%; height:110%; left:-2%; top:18%; border-radius:49% 49% 0 0; background:var(--one); transform:rotate(-26deg); }

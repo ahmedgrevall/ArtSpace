@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import { ProgrammeArrow } from "./programme-arrow";
 import styles from "./longsight-programme.module.css";
 
 const official = "https://www.longsightartspace.org.uk";
@@ -55,9 +56,9 @@ export function JournalRail() {
       </li>)}
     </ul>
     <div className={styles.controls}>
-      <button type="button" aria-label="Previous stories" aria-controls={id} aria-disabled={edges.first} onClick={() => !edges.first && move(-1)}>←</button>
-      <button type="button" aria-label="Next stories" aria-controls={id} aria-disabled={edges.last} onClick={() => !edges.last && move(1)}>→</button>
+      <button type="button" aria-label="Previous stories" aria-controls={id} aria-disabled={edges.first} onClick={() => !edges.first && move(-1)}><ProgrammeArrow direction="previous" /></button>
+      <button type="button" aria-label="Next stories" aria-controls={id} aria-disabled={edges.last} onClick={() => !edges.last && move(1)}><ProgrammeArrow direction="next" /></button>
     </div>
-    <div className={styles.ctaRow}><a href={official + "/our-story"}>Read our story <span aria-hidden="true">↗</span></a></div>
+    <div className={styles.ctaRow}><a href={official + "/our-story"}>Read our story <ProgrammeArrow direction="out" /></a></div>
   </section>;
 }
