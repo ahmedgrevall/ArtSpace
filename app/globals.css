@@ -160,3 +160,6 @@ img{display:block;height:auto;max-width:100%}
 .art-story-row p,.art-exhibit p,.art-visit-grid>div>span,.inner p,.inner .intro{font-family:var(--reading-font);font-optical-sizing:auto}
 
 @media(prefers-reduced-motion:reduce){.art-ticket,.art-outline,.art-visit-head span,.art-search-button circle,.art-search-button path,.art-menu-toggle i,.art-close svg{transition:none}}
+
+/* Header-only typographic identity */
+.art-wordmark{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.24em;text-align:center;white-space:nowrap;color:inherit;font-family:"Hanken Grotesk",Arial,sans-serif;line-height:.9;font-size:clamp(22px,2.9vw,46px);font-weight:800;letter-spacing:-.075em}.art-wordmark-name{display:block}.art-wordmark-sub{display:block;font-size:.39em;font-weight:650;letter-spacing:.37em;padding-left:.37em;line-height:1.15}.art-brand{text-decoration:none}.art-brand:hover .art-wordmark-sub{letter-spacing:.43em}.art-wordmark-sub{transition:letter-spacing .25s ease}@media(max-width:679px){.art-wordmark{font-size:clamp(17px,4.8vw,26px);gap:.3em}.art-wordmark-sub{font-size:.44em;letter-spacing:.23em;padding-left:.23em}.art-brand:hover .art-wordmark-sub{letter-spacing:.23em}}@media(prefers-reduced-motion:reduce){.art-wordmark-sub{transition:none}}

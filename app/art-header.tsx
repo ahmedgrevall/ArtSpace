@@ -46,7 +46,7 @@ export function ArtHeader() {
     <a className="art-skip" href="#main-content">Skip to content</a>
     <header className="art-masthead" data-home={home} data-condensed={condensed}>
       <div className="art-mast-left" inert={condensed}><Link className="art-ticket" href="/programme">Programme</Link><Link className="art-visit-head" href="/#visit">Plan your visit <span aria-hidden="true">→</span></Link></div>
-      <Link href="/" aria-label="Long Sight Art Space home" className="art-brand" inert={condensed}><span className="art-brand-content" aria-hidden="true"><span>LONG SIGHT<span>ART SPACE</span></span></span></Link>
+      <Link href="/" aria-label="Long Sight Art Space home" className="art-brand" inert={condensed}><span className="art-wordmark" aria-hidden="true"><span className="art-wordmark-name">LONG SIGHT</span><span className="art-wordmark-sub">ART SPACE</span></span></Link>
       <div className="art-mast-right">
         <button className="art-icon-button art-search-button" type="button" aria-label="Search" aria-haspopup="dialog" aria-controls="art-navigation" aria-expanded={panel === "search"} inert={condensed} onClick={() => {setQ(""); setPanel("search");}}>
           <svg viewBox="0 0 44 34" aria-hidden="true"><circle cx="17" cy="14" r="11"/><path d="m25 22 9 9"/></svg>
