@@ -68,12 +68,22 @@ export function HauntedHall(){
     if(!element)return;
     let stop=false,boot=false;
     const init=()=>{if(boot)return;boot=true;
+      const ready=()=>{if(stop)return;setGame("ready");if(requested.current!==null){room.current?.view(requested.current);requested.current=null;}};
+      const fail=()=>{if(!stop)setGame("failed");};
+      const fallback=()=>{
+        if(stop)return;
+        room.current?.destroy();room.current=null;
+        void import("./hall-canvas").then(({buildCanvasHall})=>{
+          if(stop)return;
+          try{room.current=buildCanvasHall(element,{ready,error:fail,focus:setFocused,open:openPrint});}
+          catch{fail();}
+        }).catch(fail);
+      };
       void import("./hall-room").then(({buildHall})=>{
         if(stop)return;
-        try{
-          room.current=buildHall(element,{ready:()=>{setGame("ready");if(requested.current!==null){room.current?.view(requested.current);requested.current=null;}},error:()=>setGame("failed"),focus:setFocused,open:openPrint});
-        }catch{setGame("failed");}
-      }).catch(()=>{if(!stop)setGame("failed");});
+        try{room.current=buildHall(element,{ready,error:fallback,focus:setFocused,open:openPrint});}
+        catch{fallback();}
+      }).catch(fallback);
     };
     const observer=new IntersectionObserver(x=>{if(x[0].isIntersecting){observer.disconnect();init();}},{rootMargin:"450px"});
     observer.observe(element);
