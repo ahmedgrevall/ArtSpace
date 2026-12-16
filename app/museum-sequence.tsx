@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import styles from "./museum-sequence.module.css";
+import { HauntedHall } from "./haunted-hall";
 
 const site = "https://www.longsightartspace.org.uk";
 const pages = { visit: site + "/visit-contact", programme: site + "/whats-on", story: site + "/our-story", about: site + "/about", hire: site + "/hire" };
@@ -167,11 +168,7 @@ export function MuseumSequence() {
     </section>
     <section className={styles.section} id="gallery-preview" data-palette="4" aria-labelledby="collection-title">
       <Heading id="collection-title" sub="Projects and perspectives">Collection Online</Heading>
-      <div className={styles.collage} data-reveal="">
-        {(["fabric", "garden", "collage", "clay", "dance", "parade", "festival"] as PhotoKey[]).map((photo, i) =>
-          <span key={photo} className={styles.collagePiece} data-piece={i}><Photo photo={photo} decorative /></span>)}
-        <div className={styles.collageCopy}><p>Explore art made with our community</p><a className={styles.oval} href={pages.about}>Explore More</a></div>
-      </div>
+      <HauntedHall />
     </section>
     <section className={styles.section} id="spaces" data-palette="5" aria-labelledby="spaces-title">
       <Heading id="spaces-title" sub="Indoors and outdoors">The Art Space</Heading>
