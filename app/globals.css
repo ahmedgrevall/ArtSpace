@@ -167,3 +167,25 @@ img{display:block;height:auto;max-width:100%}
 /* The museum-style menu uses the native top layer without scrolling the page behind it. */
 html:has(#art-navigation[open]){overflow:hidden;scrollbar-gutter:stable}
 html[data-art-contrast="high"] #welcome{--band-1:#0e0e0e!important;--band-2:#252525!important;--band-3:#111!important}
+
+/* The mobile museum experience uses a single, naturally scrolling film frame. */
+.art-mobile-visit{display:none}
+@media(max-width:1023px){
+  html:has(.art-home){scroll-behavior:auto}
+  .art-home .art-hero{height:auto;min-height:100lvh;background:#ff5c0f}
+  .art-home .art-hero-pin{height:100lvh;min-height:0;position:relative;display:block}
+  .art-home .art-aperture{mask:none;animation:art-mobile-film-in .85s cubic-bezier(.165,.84,.44,1) .15s both}
+  .art-home .art-aperture video{transform:none}
+  .art-home .art-film-shade{opacity:.3}
+  .art-home .art-hero-heading{position:absolute;inset:min(38.75vw,225px) 5vw auto;margin:0;padding:0;text-align:left;font-size:min(10vw,62px);font-weight:500;line-height:1;letter-spacing:-.021em;text-transform:none;opacity:1;animation:art-mobile-copy-in .85s cubic-bezier(.165,.84,.44,1) .3s both}
+  .art-home .art-hero-heading span{display:inline;overflow:visible;padding:0}
+  .art-home .art-hero-heading span+span::before{content:" "}
+  .art-home .art-hero-heading b{display:inline;transform:none}
+  .art-home .art-scroll-cue{top:auto;bottom:min(12.5vw,70px);left:50%;right:auto;translate:-50% 0;transform:none;color:white;opacity:1;font-size:44px}
+  .art-home .art-cue-label{display:none}
+  .art-home .art-mobile-visit{position:absolute;z-index:3;top:min(72vw,375px);left:50%;translate:-50% 0;display:grid;place-items:center;min-width:150px;min-height:50px;border:1.5px solid white;border-radius:50%;padding:.55em 1.35em;font-size:min(5vw,25px);text-align:center;animation:art-mobile-copy-in .85s cubic-bezier(.165,.84,.44,1) .45s both}
+  .art-home .art-mobile-visit:is(:focus-visible,:active){background:white;color:#141414}
+  .art-home .art-hero-pin .art-media-control{right:min(3.75vw,22px);bottom:min(3.75vw,22px);height:44px;min-width:44px;background:#000;border-radius:0}
+}
+@keyframes art-mobile-film-in{from{opacity:0}to{opacity:1}}
+@keyframes art-mobile-copy-in{from{opacity:0;transform:translateY(5vh)}to{opacity:1;transform:none}}

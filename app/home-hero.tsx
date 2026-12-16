@@ -16,7 +16,7 @@ export function HomeHero() {
     const pin = el?.firstElementChild;
     if (!el || !pin) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const compact = window.matchMedia("(max-width: 679px)");
+    const compact = window.matchMedia("(max-width: 1023px)");
     const values = new Map<string, string>();
     let top = 0;
     let height = 1;
@@ -30,26 +30,25 @@ export function HomeHero() {
     const update = () => {
       frame = 0;
       if (reduced.matches) return;
-      const s = Math.max(0, window.scrollY - top) / height;
-      const mobile = compact.matches;
-      // Keep the same sequence on mobile, but remove most of the pinned hold.
-      const travel = mobile ? s * 1.67 : s;
-      const scale = travel < 0.52
-        ? mix(mobile ? .15 : .35, mobile ? .45 : .83, between(travel, 0, .52))
-        : travel < 1.14
-          ? mix(mobile ? .45 : .83, mobile ? 1.19 : 1.74, between(travel, .52, 1.14))
-          : mix(mobile ? 1.19 : 1.74, mobile ? 1.54 : 2.21, between(travel, 1.14, 1.48));
-      const base = mobile ? Math.max(width, height) : Math.max(width * .82, Math.min(width, height * 1.44));
-      const cue = 1 - between(travel, .16, .49);
-      // After the mobile aperture fills the stage, stop masking the playing video.
-      const full = mobile && travel >= 1.48;
-      if ((el.dataset.full === "true") !== full) el.dataset.full = String(full);
+      const offset = Math.max(0, window.scrollY - top);
+      if (compact.matches) {
+        // On mobile the film scrolls with the page; only the initial cue disappears.
+        el.dataset.cueHidden = String(offset > 1);
+        return;
+      }
+      const s = offset / height;
+      const scale = s < .52
+        ? mix(.35, .83, between(s, 0, .52))
+        : s < 1.14 ? mix(.83, 1.74, between(s, .52, 1.14))
+          : mix(1.74, 2.21, between(s, 1.14, 1.48));
+      const base = Math.max(width * .82, Math.min(width, height * 1.44));
+      const cue = 1 - between(s, .16, .49);
       if ((el.dataset.cueHidden === "true") !== (cue === 0)) el.dataset.cueHidden = String(cue === 0);
-      if (!full) set("--aperture", Math.round(scale * base) + "px");
-      set("--title-progress", between(travel, 1.18, 1.62).toFixed(3));
-      set("--shade", (between(travel, 1.18, 2.20) * .44).toFixed(3));
+      set("--aperture", Math.round(scale * base) + "px");
+      set("--title-progress", between(s, 1.18, 1.62).toFixed(3));
+      set("--shade", (between(s, 1.18, 2.20) * .44).toFixed(3));
       set("--cue", cue.toFixed(3));
-      if (!mobile) set("--scene-drift", (1.06 - Math.min(s * .035, .06)).toFixed(3));
+      set("--scene-drift", (1.06 - Math.min(s * .035, .06)).toFixed(3));
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(update);
@@ -110,6 +109,7 @@ export function HomeHero() {
           <div className="art-film-shade" />
         </div>
         <h1 id="hero-heading" className="art-hero-heading"><span><b>Explore</b></span><span><b>Art &amp; Culture</b></span></h1>
+        <a className="art-mobile-visit" href="#visit">Plan your visit</a>
         <a className="art-scroll-cue" href="#welcome" aria-label="Scroll to the ArtSpace introduction">↓</a>
         <span className="art-cue-label" aria-hidden="true">Scroll</span>
         <button type="button" className="art-media-control" onClick={togglePlayback}

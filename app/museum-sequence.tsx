@@ -53,6 +53,14 @@ const palettes = [
   ["#111111", "#111111", "#111111"],
 ];
 
+// Single-colour layers on narrow screens, in homepage reading order.
+const mobileColours = [
+  ["events", "#1aab4a"], ["journal", "#fc578a"], ["gallery-preview", "#1aab4a"],
+  ["spaces", "#009ef2"], ["get-involved", "#8f8afa"], ["stay-in-the-know", "#009ef2"],
+] as const;
+const phoneLayout = "(max-width: 1023px)";
+const unitInterval = (value: number) => Math.max(0, Math.min(1, value));
+
 function Photo({ photo, decorative = false }: { photo: PhotoKey; decorative?: boolean }) {
   const [file, alt] = media[photo];
   // Public Longsight programme photography, stored locally to keep the crop stable.
@@ -101,45 +109,106 @@ export function MuseumSequence() {
     if (!el) return;
     const sections = Array.from(el.querySelectorAll<HTMLElement>("[data-palette]"));
     const items = el.querySelectorAll<HTMLElement>("[data-reveal]");
+    const mobile = window.matchMedia(phoneLayout);
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const reveal = new IntersectionObserver(entries => {
-      for (const entry of entries) if (entry.isIntersecting) {
-        (entry.target as HTMLElement).dataset.shown = "true";
-        reveal.unobserve(entry.target);
-      }
-    }, { rootMargin: "0px 0px -9% 0px", threshold: .04 });
-    items.forEach(item => {
-      if (item.getBoundingClientRect().top > innerHeight * .95 && !reduce.matches) {
-        item.dataset.shown = "false";
-        reveal.observe(item);
-      }
+    const layers = mobileColours.flatMap(([id]) => {
+      const section = document.getElementById(id);
+      const layer = el.querySelector<HTMLElement>('[data-colour-for="' + id + '"]');
+      return section && layer ? [{ section, layer, last: "" }] : [];
     });
+    let reveal: IntersectionObserver | undefined;
+    const setUpReveals = () => {
+      reveal?.disconnect();
+      for (const item of items) delete item.dataset.shown;
+      if (reduce.matches || !("IntersectionObserver" in window)) return;
+      const isMobile = mobile.matches;
+      reveal = new IntersectionObserver(entries => {
+        for (const entry of entries) if (entry.isIntersecting) {
+          const target = entry.target as HTMLElement;
+          if (isMobile) target.querySelectorAll<HTMLElement>("[data-reveal]").forEach(item => { item.dataset.shown = "true"; });
+          else target.dataset.shown = "true";
+          reveal?.unobserve(target);
+        }
+      }, { rootMargin: isMobile ? "0px" : "0px 0px -9% 0px", threshold: isMobile ? 0 : .04 });
+      if (isMobile) {
+        for (const section of sections) if (section.getBoundingClientRect().top >= innerHeight) {
+          section.querySelectorAll<HTMLElement>("[data-reveal]").forEach(item => { item.dataset.shown = "false"; });
+          reveal.observe(section);
+        }
+      } else {
+        for (const item of items) if (item.getBoundingClientRect().top > innerHeight * .95) {
+          item.dataset.shown = "false";
+          reveal.observe(item);
+        }
+      }
+    };
     let frame = 0;
     let active = -1;
     const sync = () => {
       frame = 0;
-      const line = window.innerHeight * .4;
+      const height = Math.max(1, window.innerHeight);
+      if (mobile.matches) {
+        const bounds = el.getBoundingClientRect();
+        // Keep the viewport backdrop inside this part of the page, including at the hero hand-off.
+        el.style.setProperty("--mobile-clip-top", Math.max(0, bounds.top) + "px");
+        el.style.setProperty("--mobile-clip-bottom", Math.max(0, height - bounds.bottom) + "px");
+        // M+ starts the incoming colour at 80% of the screen and finishes at 60%.
+        // This is a linear scroll crossfade, not a time-based transition, so it reverses with your finger.
+        for (const entry of layers) {
+          const top = entry.section.getBoundingClientRect().top;
+          const amount = reduce.matches ? Number(top <= .7 * height) : unitInterval((.8 * height - top) / (.2 * height));
+          const value = amount.toFixed(4);
+          if (value !== entry.last) {
+            entry.layer.style.opacity = value;
+            entry.last = value;
+          }
+        }
+        return;
+      }
+      const line = height * .4;
       let index = 0;
-      for (const s of sections) if (s.getBoundingClientRect().top <= line) index = Number(s.dataset.palette);
+      for (const section of sections) if (section.getBoundingClientRect().top <= line) index = Number(section.dataset.palette);
       if (index === active) return;
       active = index;
       palettes[index].forEach((value,i) => el.style.setProperty("--band-" + (i+1),value));
     };
     const request = () => { if (!frame) frame = requestAnimationFrame(sync); };
+    const updateMode = () => { setUpReveals(); request(); };
+    const resize = new ResizeObserver(request);
+    resize.observe(el);
+    sections.forEach(section => resize.observe(section));
     window.addEventListener("scroll", request, { passive: true });
     window.addEventListener("resize", request, { passive: true });
+    window.addEventListener("pageshow", request);
+    window.visualViewport?.addEventListener("resize", request);
+    mobile.addEventListener("change", updateMode);
+    reduce.addEventListener("change", updateMode);
+    setUpReveals();
     sync();
-    return () => { window.removeEventListener("scroll", request); window.removeEventListener("resize", request); cancelAnimationFrame(frame); reveal.disconnect(); };
+    return () => {
+      window.removeEventListener("scroll", request);
+      window.removeEventListener("resize", request);
+      window.removeEventListener("pageshow", request);
+      window.visualViewport?.removeEventListener("resize", request);
+      mobile.removeEventListener("change", updateMode);
+      reduce.removeEventListener("change", updateMode);
+      cancelAnimationFrame(frame);
+      reveal?.disconnect();
+      resize.disconnect();
+    };
   }, []);
   return <div ref={root} id="welcome" className={styles.scene}>
     <div className={styles.bands} aria-hidden="true"><i /><i /><i /></div>
+    <div className={styles.mobileColours} aria-hidden="true">
+      {mobileColours.map(([id, colour]) => <i key={id} data-colour-for={id} style={{ backgroundColor: colour }} />)}
+    </div>
     <nav id="visit" className={styles.quick} aria-label="Plan your visit" data-palette="0">
-      <a href={pages.visit}>Plan Your Visit</a><a href="#events">See What’s On</a><a href="#get-involved">Get Involved</a>
+      <a href={pages.visit}>Plan Your Visit<Arrow direction="next" /></a><a href="#events">See What’s On<Arrow direction="next" /></a><a href="#get-involved">Get Involved<Arrow direction="next" /></a>
     </nav>
     <section className={styles.section} id="exhibitions" data-palette="0" aria-labelledby="exhibitions-title">
       <Heading id="exhibitions-title" sub="From the Longsight archive">Exhibitions</Heading>
       <div className={styles.cards}>{shows.map((item, i) =>
-        <article className={styles.show} key={item.title} data-reveal="" style={{ "--order": i } as CSSProperties}>
+        <article className={styles.show} key={item.title} data-reveal="" style={{ "--order": i, "--mobile-order": i + 1 } as CSSProperties}>
           <a href={item.href}>
             <div className={styles.showMedia}><Photo photo={item.photo} decorative />
               {item.flag && <span className={styles.flag}>{item.flag}</span>}
@@ -153,8 +222,8 @@ export function MuseumSequence() {
     <section className={styles.section} id="events" data-palette="2" aria-labelledby="events-title">
       <Heading id="events-title" sub="Around Longsight">Events</Heading>
       <div className={styles.events}>{events.map((item, i) =>
-        <article className={styles.event} key={item.title} data-reveal="" style={{ "--order": i } as CSSProperties}>
-          <a href={item.href}><div className={styles.eventWhen}>{item.when}<br />{item.context}</div>
+        <article className={styles.event} key={item.title} data-reveal="" style={{ "--order": i, "--mobile-order": i + 1 } as CSSProperties}>
+          <a href={item.href}><div className={styles.eventWhen}>{item.when}<br className={styles.eventBreak}/><small>{item.context}</small></div>
             <div className={styles.eventImage}><Photo photo={item.photo} /></div>
             <div className={styles.eventCopy}><h3>{item.title}</h3><p>{item.sub}</p></div>
           </a>
@@ -183,7 +252,7 @@ export function MuseumSequence() {
       <Carousel slides={involvement} label="Way to get involved" compact />
       <More href={pages.about}>Find Out More</More>
     </section>
-    <section className={styles.closing} data-palette="7" aria-labelledby="closing-title">
+    <section className={styles.closing} id="stay-in-the-know" data-palette="7" aria-labelledby="closing-title">
       <div><h2 id="closing-title">Stay in the know!</h2><p>Find exhibitions, workshops and community projects at Longsight Art Space.</p><a className={styles.oval} href={pages.programme}>What’s On</a></div>
       <a href={pages.visit}>Plan Your Visit</a><a href={pages.about}>About Longsight Art Space</a>
     </section>
