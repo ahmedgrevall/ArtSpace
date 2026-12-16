@@ -135,6 +135,7 @@ export function ArtHeader() {
       </div>
     </header>
     <dialog id="art-navigation" ref={dialogRef} className={styles.drawer} data-entered={entered} aria-label="Main menu"
+      onKeyDown={e=>{ if(e.key==="Escape"){ e.preventDefault(); e.stopPropagation(); hide(); } }}
       onCancel={e=>{ e.preventDefault(); hide(); }}>
       <button type="button" className={styles.scrim} tabIndex={-1} aria-label="Close menu and return to page" onClick={()=>hide()} />
       <div className={styles.panel} ref={panelRef}>
