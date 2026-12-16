@@ -56,7 +56,7 @@ img{display:block;height:auto;max-width:100%}
 .art-site-search input{background:transparent;color:inherit;border:0;border-bottom:2px solid currentColor;padding:.4em 0;font-size:clamp(22px,4vw,60px)}
 .art-site-search input::placeholder{color:#ff846f}
 .art-site-search a{display:block;font-size:clamp(21px,3vw,34px);padding:.4em 0}
-.art-hero{height:335svh;background:#fa4d87 linear-gradient(to right,#ff5808 0 33.333333%,#fa4d87 33.333333% 66.666667%,#00a0e8 66.666667% 100%);--aperture:32vmin;--title-progress:0;--shade:0;--cue:1;--scene-drift:1.06;position:relative}
+.art-hero{height:335svh;background:#ffb18e;--aperture:32vmin;--title-progress:0;--shade:0;--cue:1;--scene-drift:1.06;position:relative}
 .art-hero-pin{height:100svh;position:sticky;top:0;isolation:isolate;overflow:hidden;color:white;display:grid;place-items:center}
 .art-aperture{position:absolute;inset:0;mask:url("/art/hero-aperture.svg") center / var(--aperture) var(--aperture) no-repeat,linear-gradient(rgb(0 0 0 / var(--title-progress)),rgb(0 0 0 / var(--title-progress)));mask-composite:add;animation:art-enter .95s cubic-bezier(.17,.65,.27,.98) both;background:#867769}
 .art-aperture video{width:100%;height:100%;display:block;object-fit:cover;object-position:center;transform:scale(var(--scene-drift))}
@@ -190,9 +190,17 @@ html[data-art-contrast="high"] #welcome{--band-1:#0e0e0e!important;--band-2:#252
 @keyframes art-mobile-film-in{from{opacity:0}to{opacity:1}}
 @keyframes art-mobile-copy-in{from{opacity:0;transform:translateY(5vh)}to{opacity:1;transform:none}}
 
-/* Match the artwork-led bands that follow the desktop hero. */
+/* A blended, print-inspired colour field around the desktop film aperture. */
 @media(min-width:1024px){
+  .art-home .art-hero-pin{
+    background:
+      radial-gradient(ellipse at 9% 12%,#ffe783 0,transparent 55%),
+      radial-gradient(ellipse at 96% 8%,#ad91ff 0,transparent 59%),
+      radial-gradient(ellipse at 4% 98%,#ff765c 0,transparent 55%),
+      radial-gradient(ellipse at 100% 100%,#ff8cb4 0,transparent 62%),
+      #ffb18e;
+  }
   .art-home .art-hero :is(.art-scroll-cue,.art-cue-label){color:#17111d}
-  html[data-art-contrast="high"] .art-home .art-hero{background:#111}
+  html[data-art-contrast="high"] .art-home :is(.art-hero,.art-hero-pin){background:#111}
   html[data-art-contrast="high"] .art-home .art-hero :is(.art-scroll-cue,.art-cue-label){color:#fff}
 }
