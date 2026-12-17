@@ -6,7 +6,7 @@
   --header:clamp(60px,5.55556vw,100px);
   font-family:"Hanken Grotesk",Arial,sans-serif;color:var(--ink);
 }
-.page{isolation:isolate;position:relative;background:linear-gradient(90deg,var(--blue) 0 33.33333%,var(--pink) 33.33333% 66.66667%,var(--lilac) 66.66667%)}
+.page{--blue:#007daf;--pink:#ca466e;--lilac:#8f6799;--ink:#fff;--paper:#1a1020;isolation:isolate;position:relative;background:linear-gradient(90deg,var(--blue) 0 33.33333%,var(--pink) 33.33333% 66.66667%,var(--lilac) 66.66667%)}
 .page :is(h1,h2,h3,p),.detail :is(h1,h2,h3,p){margin:0}
 .page :is(a,button):focus-visible,.detail :is(a,button):focus-visible{outline:2px solid currentColor;outline-offset:-4px}
 .hero{padding-top:5.4vw}
@@ -29,7 +29,7 @@
 .leadMedia img,.media img,.galleryGraphic,.galleryGraphic svg{display:block;width:100%;height:100%;object-fit:cover}
 .leadMedia img,.media img,.galleryGraphic{transition:transform .4s ease}
 .lead:hover img,.cardLink:hover :is(img,.galleryGraphic){transform:scale(1.05)}
-.leadMedia span{position:absolute;top:var(--g);left:var(--g);background:#fff;color:#141115;padding:.4em .65em;font-size:var(--small);font-weight:760;letter-spacing:.08em}
+.leadMedia span{position:absolute;top:var(--g);left:var(--g);background:#191219;color:#fff;padding:.4em .65em;font-size:var(--small);font-weight:760;letter-spacing:.08em}
 .leadCopy{padding:1.45vw var(--g) 2vw}
 .leadCopy h3,.announcement h3{font-size:clamp(24px,2.7vw,47px);font-weight:400;line-height:1.04;letter-spacing:-.025em}
 .leadCopy p,.note,.announcement p{font-size:var(--body);line-height:1.45}
@@ -54,6 +54,7 @@
 .card:nth-child(4n+2) .archiveGraphic{background:#1d5162}.card:nth-child(4n+3) .archiveGraphic{background:#872b49}.card:nth-child(4n) .archiveGraphic{background:#374a35}
 .archiveGraphic span{font-size:clamp(24px,3.35vw,62px);line-height:1;letter-spacing:-.06em}
 .archiveGraphic small{font-size:clamp(9px,.69vw,12px);letter-spacing:.12em;font-weight:650}
+.page .archiveGraphic{color:#fff}
 .controls{width:50%;display:grid;justify-items:center;padding-top:1.2vw}
 .oval{display:inline-flex;align-items:center;justify-content:center;gap:.45em;min-width:16.667vw;min-height:5.5556vw;border:1.7px solid currentColor;border-radius:50%;background:transparent;color:inherit;padding:.45em 1.2em;text-align:center;font-size:var(--body);transition:background .15s,color .15s}
 .oval:hover{background:var(--ink);color:var(--paper)}
