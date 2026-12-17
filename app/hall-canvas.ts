@@ -1,5 +1,6 @@
 import { crop, FRAME_H, FRAME_W, GALLERY, makeGalleryAtlas } from "./hall-data";
 import type { HallRoom } from "./hall-room";
+import { ROOM_HEIGHT, ROOM_PALETTE as Room, stringHeight } from "./hall-style";
 
 type P = [number,number,number];
 type Projected = {x:number;y:number;z:number};
@@ -88,19 +89,41 @@ export function buildCanvasHall(host:HTMLElement,signals:Signals):HallRoom {
     const cam=(v:P):P=>{const x=v[0]-cx,y=v[1]-pos.y,z=v[2]-cz,t=x*fx+z*fz;return [-x*fz+z*fx,y*c-t*s,y*s+t*c];};
     const screen=(p:P):Projected=>({x:width/2+f*p[0]/p[2],y:height/2-f*p[1]/p[2],z:p[2]});
     const things:{z:number;run:()=>void}[]=[];
-    const poly=(world:P[],colour:string)=>{
+    const poly=(world:P[],colour:string,seam=false)=>{
       const camera=world.map(cam);const clipped=clip(camera);
       if(clipped.length<3)return;const q=clipped.map(screen);
       if(q.every(p=>p.x<0)||q.every(p=>p.x>width)||q.every(p=>p.y<0)||q.every(p=>p.y>height))return;
-      things.push({z:camera.reduce((s,p)=>s+Math.max(near,p[2]),0)/camera.length,run:()=>path(q,colour)});
+      things.push({z:camera.reduce((s,p)=>s+Math.max(near,p[2]),0)/camera.length,run:()=>{path(q,colour);if(seam&&q.length===4){g.beginPath();g.moveTo(q[0].x,q[0].y);g.lineTo(q[3].x,q[3].y);g.lineWidth=.85;g.strokeStyle="#6b4d3852";g.stroke();}}});
     };
     for(let i=0;i<sectors.length;i++){
-      const [a,b]=sectors[i],veil=(i%2===0);
+      const [a,b]=sectors[i];
       if(Math.abs(around((a+b)/2,pos.a)-pos.a)>1.75)continue;
-      poly([polar(a,12.2,0),polar(b,12.2,0),polar(b,18,0),polar(a,18,0)],veil?"#eae8e4":"#eae8e5");
-      poly([polar(a,12.2,6.2),polar(b,12.2,6.2),polar(b,18,6.2),polar(a,18,6.2)],"#f7f6f4");
-      poly([polar(a,18,0),polar(b,18,0),polar(b,18,6.2),polar(a,18,6.2)],veil?"#fff":"#fefefe");
-      poly([polar(a,12.2,0),polar(b,12.2,0),polar(b,12.2,6.2),polar(a,12.2,6.2)],veil?"#f8f7f5":"#f8f7f6");
+      poly([polar(a,12.2,0),polar(b,12.2,0),polar(b,18,0),polar(a,18,0)],Room.boards[(i*7+Math.floor(i/4))%Room.boards.length],true);
+      poly([polar(a,12.2,ROOM_HEIGHT),polar(b,12.2,ROOM_HEIGHT),polar(b,18,ROOM_HEIGHT),polar(a,18,ROOM_HEIGHT)],Room.ceiling);
+      for(const [radius,outward,colour] of [[18,-1,Room.wallOuter],[12.2,1,Room.wallInner]] as const){
+        poly([polar(a,radius,0),polar(b,radius,0),polar(b,radius,ROOM_HEIGHT),polar(a,radius,ROOM_HEIGHT)],colour);
+        const trim=radius+outward*.025;
+        poly([polar(a,trim,0),polar(b,trim,0),polar(b,trim,.16),polar(a,trim,.16)],Room.skirting);
+        poly([polar(a,trim,3.8),polar(b,trim,3.8),polar(b,trim,3.87),polar(a,trim,3.87)],Room.rail);
+      }
+    }
+    for(const radius of [17.79,12.41]){
+      for(let i=0;i<216;i++){
+        const a=i*tau/216,b=(i+1)*tau/216;
+        if(Math.abs(around((a+b)/2,pos.a)-pos.a)>1.6)continue;
+        const pa=cam(polar(a,radius,stringHeight(a))),pb=cam(polar(b,radius,stringHeight(b)));
+        if(pa[2]<near||pb[2]<near)continue;
+        const u=screen(pa),v=screen(pb);
+        things.push({z:(u.z+v.z)/2-.2,run:()=>{
+          g.beginPath();g.moveTo(u.x,u.y);g.lineTo(v.x,v.y);g.strokeStyle=Room.cable;g.lineWidth=.8;g.stroke();
+          if(i%3===0){
+            const r=Math.min(5,Math.max(1.35,14/u.z));
+            const glow=g.createRadialGradient(u.x,u.y,0,u.x,u.y,r*4.2);glow.addColorStop(0,"#ffd286a1");glow.addColorStop(1,"#ffd28600");
+            g.fillStyle=glow;g.fillRect(u.x-r*4.2,u.y-r*4.2,r*8.4,r*8.4);
+            g.fillStyle=Room.lampCore;g.beginPath();g.arc(u.x,u.y,r,0,tau);g.fill();
+          }
+        }});
+      }
     }
     if(loaded)for(const item of artists){
       const theta=item.a, r=item.outer?17.90:12.3;
@@ -120,7 +143,7 @@ export function buildCanvasHall(host:HTMLElement,signals:Signals):HallRoom {
           const sx1=art.x+a*art.w,sx2=art.x+c*art.w,sy1=art.y+b*art.h,sy2=art.y+d*art.h;
           tri(p,r,s,[sx1,sy1,sx2,sy1,sx2,sy2]);tri(p,s,t,[sx1,sy1,sx2,sy2,sx1,sy2]);
         }
-        const fog=Math.max(0,Math.min(.30,(d-16)/65));if(fog)path(q,"rgba(250,248,245,"+fog+")");
+        const fog=Math.max(0,Math.min(.30,(d-16)/65));if(fog)path(q,"rgba(233,216,189,"+fog+")");
         const p=rect(FRAME_W,.18,1.95-FRAME_H/2-.23)[0];if(p[2]>near){
           const lab=screen(p);const fs=Math.min(18,Math.max(4,36/lab.z));
           g.fillStyle="#282421";g.font="600 "+fs+"px Hanken Grotesk, Arial, sans-serif";g.fillText(GALLERY[item.i].title,lab.x,lab.y);
@@ -128,7 +151,7 @@ export function buildCanvasHall(host:HTMLElement,signals:Signals):HallRoom {
         hot.push({item,q});
       }});
     }
-    g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle="#fff";g.fillRect(0,0,width,height);
+    g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle=Room.far;g.fillRect(0,0,width,height);
     hot=[];things.sort((a,b)=>b.z-a.z).forEach(item=>item.run());
 
   }

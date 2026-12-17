@@ -1,11 +1,12 @@
 import * as T from "three";
+import { ROOM_HEIGHT, ROOM_PALETTE as P, stringHeight } from "./hall-style";
 import { crop, FRAME_H, FRAME_W, GALLERY, H, makeGalleryAtlas, W } from "./hall-data";
 
 type Pose = {a:number;r:number;y:number;yaw:number;pitch:number};
 type Hang = {i:number;a:number;outer:boolean};
 type Signals = {ready:()=>void;error:()=>void;focus:(i:number|null)=>void;open:(i:number,rect?:DOMRect)=>void};
 export type HallRoom = { destroy:()=>void; step:(direction:number)=>void; back:()=>void; setInteractive:(on:boolean)=>void; view:(i:number)=>void; active:()=>number|null };
-const OUT=18, IN=12.2, HEIGHT=6.2, PY=1.95, PW=FRAME_W, PH=FRAME_H;
+const OUT=18, IN=12.2, HEIGHT=ROOM_HEIGHT, PY=1.95, PW=FRAME_W, PH=FRAME_H;
 const TAU=Math.PI*2, STEP=TAU/36;
 const through=(x:number,y:number,t:number)=>x+(y-x)*t;
 const near=(x:number,to:number)=>to+Math.atan2(Math.sin(x-to),Math.cos(x-to));
@@ -17,8 +18,17 @@ function map(w:number,h:number,paint:(x:CanvasRenderingContext2D)=>void){
 function wall(stops:[number,string][]){
   return map(4,256,x=>{const g=x.createLinearGradient(0,0,0,256);stops.forEach(([p,c])=>g.addColorStop(p,c));x.fillStyle=g;x.fillRect(0,0,4,256);});
 }
-function disk(inner:number,outer:number){
-  return map(512,512,x=>{const g=x.createRadialGradient(256,256,256*inner,256,256,256);g.addColorStop(0,"#efede9");g.addColorStop(.55,"#e6e3de");g.addColorStop(1,"#eae8e4");x.fillStyle=g;x.fillRect(0,0,512,512);});
+function floorTexture(){
+  return map(1024,1024,x=>{
+    x.fillStyle=P.boards[0];x.fillRect(0,0,1024,1024);
+    for(let i=0;i<100;i++){
+      const a=i/100*Math.PI*2,b=(i+1)/100*Math.PI*2;
+      x.beginPath();x.moveTo(512,512);x.arc(512,512,512,a,b);x.closePath();
+      x.fillStyle=P.boards[(i*7+Math.floor(i/4))%P.boards.length];x.fill();
+      x.beginPath();x.moveTo(512+512*.67*Math.cos(a),512+512*.67*Math.sin(a));x.lineTo(512+512*Math.cos(a),512+512*Math.sin(a));
+      x.strokeStyle="#6b4d3838";x.lineWidth=1.2;x.stroke();
+    }
+  });
 }
 export function buildHall(host:HTMLElement,signals:Signals):HallRoom {
   const renderer=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:"low-power"});
@@ -26,17 +36,32 @@ export function buildHall(host:HTMLElement,signals:Signals):HallRoom {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1,2));
   host.append(renderer.domElement);
   const cvs=renderer.domElement;
-  const scene=new T.Scene();scene.background=new T.Color("#fff");scene.fog=new T.Fog("#f5f4f1",18,66);
+  const scene=new T.Scene();scene.background=new T.Color(P.far);scene.fog=new T.Fog(P.far,18,59);
   const camera=new T.PerspectiveCamera(56,1,.05,100);
   const reduced=window.matchMedia("(prefers-reduced-motion: reduce)");
   const small=window.matchMedia("(max-width:819px),(orientation:portrait) and (max-width:1100px),(orientation:landscape) and (max-height:500px)");
   const allGeos=new Set<T.BufferGeometry>(),allMats=new Set<T.Material>(),allTex=new Set<T.Texture>();
   const mat=(p:T.MeshBasicMaterialParameters)=>{if(p.map)allTex.add(p.map);const m=new T.MeshBasicMaterial(p);allMats.add(m);return m;};
   const add=(g:T.BufferGeometry,m:T.Material,parent:T.Object3D=scene)=>{allGeos.add(g);let v=new T.Mesh(g,m);parent.add(v);return v;};
-  const a=add(new T.CylinderGeometry(OUT,OUT,HEIGHT,160,1,true),mat({map:wall([[0,"#fff"],[.25,"#fff"],[.86,"#faf9f7"],[1,"#f0ede8"]]),side:T.BackSide}));a.position.y=HEIGHT/2;
-  const b=add(new T.CylinderGeometry(IN,IN,HEIGHT,120,1,true),mat({map:wall([[0,"#fff"],[.25,"#fff"],[.86,"#f9f8f6"],[1,"#eeece8"]]),side:T.FrontSide}));b.position.y=HEIGHT/2;
-  const floor=add(new T.CircleGeometry(OUT,160),mat({map:disk(IN/OUT,1)}));floor.rotation.x=-Math.PI/2;
-  const ceil=add(new T.CircleGeometry(OUT,160),mat({color:"#f8f7f5",side:T.BackSide}));ceil.rotation.x=-Math.PI/2;ceil.position.y=HEIGHT;
+  const a=add(new T.CylinderGeometry(OUT,OUT,HEIGHT,160,1,true),mat({map:wall([[0,P.ceiling],[.22,P.wallOuter],[.75,P.wallOuter],[1,P.wallBase]]),side:T.BackSide}));a.position.y=HEIGHT/2;
+  const b=add(new T.CylinderGeometry(IN,IN,HEIGHT,120,1,true),mat({map:wall([[0,P.ceiling],[.22,P.wallInner],[.75,P.wallInner],[1,P.wallBase]]),side:T.FrontSide}));b.position.y=HEIGHT/2;
+  const floor=add(new T.CircleGeometry(OUT,160),mat({map:floorTexture()}));floor.rotation.x=-Math.PI/2;
+  const ceil=add(new T.CircleGeometry(OUT,160),mat({color:P.ceiling,side:T.BackSide}));ceil.rotation.x=-Math.PI/2;ceil.position.y=HEIGHT;
+  // Shallow trim and warm festoon lights, taken from the venue photo.
+  for(const [radius,side] of [[OUT-.024,T.BackSide],[IN+.024,T.FrontSide]] as const){
+    const trim=add(new T.CylinderGeometry(radius,radius,.16,120,1,true),mat({color:P.skirting,side}));trim.position.y=.08;
+    const rail=add(new T.CylinderGeometry(radius,radius,.075,120,1,true),mat({color:P.rail,side}));rail.position.y=3.82;
+  }
+  for(const radius of [OUT-.21,IN+.21]){
+    const points=Array.from({length:361},(_,i)=>{const a=i/360*Math.PI*2;return new T.Vector3(radius*Math.cos(a),stringHeight(a),radius*Math.sin(a));});
+    const geo=new T.BufferGeometry().setFromPoints(points), material=new T.LineBasicMaterial({color:P.cable,transparent:true,opacity:.75});
+    allGeos.add(geo);allMats.add(material);scene.add(new T.Line(geo,material));
+    const bulbGeo=new T.SphereGeometry(.052,8,6), bulbMat=mat({color:P.lampCore});
+    allGeos.add(bulbGeo);
+    const bulbs=new T.InstancedMesh(bulbGeo,bulbMat,72), matrix=new T.Matrix4();
+    for(let i=0;i<72;i++){const a=i/72*Math.PI*2;matrix.makeTranslation(radius*Math.cos(a),stringHeight(a)-.022,radius*Math.sin(a));bulbs.setMatrixAt(i,matrix);}
+    scene.add(bulbs);
+  }
   const shadow=map(256,256,x=>{const g=x.createRadialGradient(128,128,34,128,128,128);g.addColorStop(0,"rgba(0,0,0,.17)");g.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=g;x.fillRect(0,0,256,256);});
   const shade=mat({map:shadow,transparent:true,depthWrite:false});
   const frame=mat({color:"#272522"});
