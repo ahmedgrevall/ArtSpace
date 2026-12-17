@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
-import { HauntedHall } from "../../haunted-hall";
+import { notFound, permanentRedirect } from "next/navigation";
+import { LongsightGallery } from "../../haunted-hall";
 import { ExhibitImage } from "../cards";
 import { exhibitions } from "../data";
 import style from "../index.module.css";
 
 type Props = { params: Promise<{slug: string}> };
 export const dynamicParams = false;
-export function generateStaticParams() { return exhibitions.map(({slug}) => ({slug})); }
+export function generateStaticParams() { return [...exhibitions.map(({slug}) => ({slug})), {slug:"haunted-hall"}]; }
 export async function generateMetadata({params}: Props): Promise<Metadata> {
   const {slug} = await params;
   const exhibit = exhibitions.find(x => x.slug === slug);
@@ -16,9 +16,10 @@ export async function generateMetadata({params}: Props): Promise<Metadata> {
 }
 export default async function ExhibitionDetail({params}: Props) {
   const {slug} = await params;
+  if(slug==="haunted-hall")permanentRedirect("/exhibitions/longsight-gallery");
   const exhibit = exhibitions.find(item => item.slug === slug);
   if (!exhibit) notFound();
-  const hall = exhibit.slug === "haunted-hall";
+  const hall = exhibit.slug === "longsight-gallery";
   const archive = exhibit.slug.startsWith("archive-");
   return <main className={style.detail} id="main-content">
     <div className={style.detailIntro}>
@@ -27,7 +28,7 @@ export default async function ExhibitionDetail({params}: Props) {
       <h1>{exhibit.title}</h1>
       <p className={style.intro}>{exhibit.description}</p>
     </div>
-    {hall ? <HauntedHall /> : <div className={style.detailMedia}><ExhibitImage exhibit={exhibit} /></div>}
+    {hall ? <LongsightGallery /> : <div className={style.detailMedia}><ExhibitImage exhibit={exhibit} /></div>}
     {!hall && <div className={style.detailIntro}><a className={style.oval} href={exhibit.source}>Explore the original programme ↗</a></div>}
   </main>;
 }

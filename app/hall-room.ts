@@ -1,11 +1,11 @@
 import * as T from "three";
-import { crop, H, PRINTS, SHEET, W } from "./hall-data";
+import { crop, FRAME_H, FRAME_W, GALLERY, H, makeGalleryAtlas, W } from "./hall-data";
 
 type Pose = {a:number;r:number;y:number;yaw:number;pitch:number};
 type Hang = {i:number;a:number;outer:boolean};
 type Signals = {ready:()=>void;error:()=>void;focus:(i:number|null)=>void;open:(i:number,rect?:DOMRect)=>void};
 export type HallRoom = { destroy:()=>void; step:(direction:number)=>void; back:()=>void; setInteractive:(on:boolean)=>void; view:(i:number)=>void; active:()=>number|null };
-const OUT=18, IN=12.2, HEIGHT=6.2, PY=1.95, PW=1.36, PH=1.83;
+const OUT=18, IN=12.2, HEIGHT=6.2, PY=1.95, PW=FRAME_W, PH=FRAME_H;
 const TAU=Math.PI*2, STEP=TAU/36;
 const through=(x:number,y:number,t:number)=>x+(y-x)*t;
 const near=(x:number,to:number)=>to+Math.atan2(Math.sin(x-to),Math.cos(x-to));
@@ -18,7 +18,7 @@ function wall(stops:[number,string][]){
   return map(4,256,x=>{const g=x.createLinearGradient(0,0,0,256);stops.forEach(([p,c])=>g.addColorStop(p,c));x.fillStyle=g;x.fillRect(0,0,4,256);});
 }
 function disk(inner:number,outer:number){
-  return map(512,512,x=>{const g=x.createRadialGradient(256,256,256*inner,256,256,256);g.addColorStop(0,"#17151b");g.addColorStop(.55,"#201e26");g.addColorStop(1,"#29252b");x.fillStyle=g;x.fillRect(0,0,512,512);});
+  return map(512,512,x=>{const g=x.createRadialGradient(256,256,256*inner,256,256,256);g.addColorStop(0,"#efede9");g.addColorStop(.55,"#e6e3de");g.addColorStop(1,"#eae8e4");x.fillStyle=g;x.fillRect(0,0,512,512);});
 }
 export function buildHall(host:HTMLElement,signals:Signals):HallRoom {
   const renderer=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:"low-power"});
@@ -26,46 +26,30 @@ export function buildHall(host:HTMLElement,signals:Signals):HallRoom {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1,2));
   host.append(renderer.domElement);
   const cvs=renderer.domElement;
-  const scene=new T.Scene();scene.background=new T.Color("#26232c");scene.fog=new T.Fog("#26232c",10,46);
+  const scene=new T.Scene();scene.background=new T.Color("#fff");scene.fog=new T.Fog("#f5f4f1",18,66);
   const camera=new T.PerspectiveCamera(56,1,.05,100);
   const reduced=window.matchMedia("(prefers-reduced-motion: reduce)");
   const small=window.matchMedia("(max-width:819px),(orientation:portrait) and (max-width:1100px),(orientation:landscape) and (max-height:500px)");
   const allGeos=new Set<T.BufferGeometry>(),allMats=new Set<T.Material>(),allTex=new Set<T.Texture>();
   const mat=(p:T.MeshBasicMaterialParameters)=>{if(p.map)allTex.add(p.map);const m=new T.MeshBasicMaterial(p);allMats.add(m);return m;};
   const add=(g:T.BufferGeometry,m:T.Material,parent:T.Object3D=scene)=>{allGeos.add(g);let v=new T.Mesh(g,m);parent.add(v);return v;};
-  const a=add(new T.CylinderGeometry(OUT,OUT,HEIGHT,160,1,true),mat({map:wall([[0,"#1d1b23"],[.2,"#2c2831"],[.86,"#25222b"],[1,"#18161c"]]),side:T.BackSide}));a.position.y=HEIGHT/2;
-  const b=add(new T.CylinderGeometry(IN,IN,HEIGHT,120,1,true),mat({map:wall([[0,"#1c1a21"],[.2,"#2a2730"],[.86,"#25222b"],[1,"#18161c"]]),side:T.FrontSide}));b.position.y=HEIGHT/2;
+  const a=add(new T.CylinderGeometry(OUT,OUT,HEIGHT,160,1,true),mat({map:wall([[0,"#fff"],[.25,"#fff"],[.86,"#faf9f7"],[1,"#f0ede8"]]),side:T.BackSide}));a.position.y=HEIGHT/2;
+  const b=add(new T.CylinderGeometry(IN,IN,HEIGHT,120,1,true),mat({map:wall([[0,"#fff"],[.25,"#fff"],[.86,"#f9f8f6"],[1,"#eeece8"]]),side:T.FrontSide}));b.position.y=HEIGHT/2;
   const floor=add(new T.CircleGeometry(OUT,160),mat({map:disk(IN/OUT,1)}));floor.rotation.x=-Math.PI/2;
-  const ceil=add(new T.CircleGeometry(OUT,160),mat({color:"#211e26",side:T.BackSide}));ceil.rotation.x=-Math.PI/2;ceil.position.y=HEIGHT;
-  const glow=map(256,512,x=>{
-    x.save();x.scale(1,1.3);const g=x.createRadialGradient(128,142,0,128,142,128);
-    g.addColorStop(0,"rgba(255,196,120,.95)");g.addColorStop(.32,"rgba(255,196,120,.59)");
-    g.addColorStop(.66,"rgba(255,196,120,.19)");g.addColorStop(1,"rgba(255,196,120,0)");
-    x.fillStyle=g;x.fillRect(0,0,256,395);x.restore();
-    x.globalCompositeOperation="destination-in";const fade=x.createLinearGradient(0,0,0,512);
-    fade.addColorStop(0,"white");fade.addColorStop(.4,"white");fade.addColorStop(.7,"rgba(255,255,255,.16)");fade.addColorStop(.9,"rgba(255,255,255,0)");fade.addColorStop(1,"rgba(255,255,255,0)");x.fillStyle=fade;x.fillRect(0,0,256,512);
-  });
-  const shadow=map(256,256,x=>{const g=x.createRadialGradient(128,128,34,128,128,128);g.addColorStop(0,"rgba(0,0,0,.53)");g.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=g;x.fillRect(0,0,256,256);});
-  const light=mat({map:glow,transparent:true,depthWrite:false,side:T.DoubleSide});
+  const ceil=add(new T.CircleGeometry(OUT,160),mat({color:"#f8f7f5",side:T.BackSide}));ceil.rotation.x=-Math.PI/2;ceil.position.y=HEIGHT;
+  const shadow=map(256,256,x=>{const g=x.createRadialGradient(128,128,34,128,128,128);g.addColorStop(0,"rgba(0,0,0,.17)");g.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=g;x.fillRect(0,0,256,256);});
   const shade=mat({map:shadow,transparent:true,depthWrite:false});
-  const frame=mat({color:"#b8893e"});
+  const frame=mat({color:"#272522"});
   const faceGeo=new T.PlaneGeometry(PW,PH),boxGeo=new T.BoxGeometry(PW+.07,PH+.07,.06),shadowGeo=new T.PlaneGeometry(PW*1.25,PH*1.18),labelGeo=new T.PlaneGeometry(.92,.92*260/640);
-  const bent=(outer:boolean)=>{
-    const g=new T.PlaneGeometry(PW*1.75,PH*1.6,32,1);const p=g.attributes.position;const rr=outer?17.98:12.22;
-    for(let i=0;i<p.count;i++)p.setZ(i,(outer?1:-1)*(rr-Math.sqrt(rr*rr-p.getX(i)**2)));
-    p.needsUpdate=true;return g;
-  };
-  const bendA=bent(true),bendB=bent(false);
-  const hangings:Hang[]=[...Array.from({length:36},(_,k)=>({i:k%9,a:k*STEP,outer:true})),...Array.from({length:24},(_,k)=>({i:(k+4)%9,a:(k+.5)*TAU/24,outer:false}))];
+  const hangings:Hang[]=[...Array.from({length:36},(_,k)=>({i:k%GALLERY.length,a:k*STEP,outer:true})),...Array.from({length:24},(_,k)=>({i:(k+4)%GALLERY.length,a:(k+.5)*TAU/24,outer:false}))];
   const planes:T.Mesh[]=[];
-  const surfaces=PRINTS.map(()=>mat({color:"#635044"}));
-  const labels=PRINTS.map(()=>mat({transparent:true,depthWrite:false,opacity:0}));
+  const surfaces=GALLERY.map(()=>mat({color:"#eeebe5"}));
+  const labels=GALLERY.map(()=>mat({transparent:true,depthWrite:false,opacity:0}));
   let dead=false, visible=false, interactive=false, loaded=false;
   for(const item of hangings){
     const group=new T.Group();scene.add(group);const r=item.outer?17.98:12.22;
     group.position.set(r*Math.cos(item.a),0,r*Math.sin(item.a));
     group.lookAt(item.outer?new T.Vector3(0,0,0):group.position.clone().multiplyScalar(2));
-    add(item.outer?bendA:bendB,light,group).position.set(0,PY+.276*PH,.005);
     add(shadowGeo,shade,group).position.set(.05,PY-.06,.010);
     add(boxGeo,frame,group).position.set(0,PY,.045);
     const face=add(faceGeo,surfaces[item.i],group);face.position.set(0,PY,.077);face.userData.hang=item;planes.push(face);
@@ -73,12 +57,10 @@ export function buildHall(host:HTMLElement,signals:Signals):HallRoom {
   }
   const paintLabels=()=>{
     if(dead)return;
-    for(let i=0;i<PRINTS.length;i++){
-      const [title,artist,year]=PRINTS[i];
+    for(let i=0;i<GALLERY.length;i++){
+      const {title}=GALLERY[i];
       const lbl=map(640,260,x=>{
-        x.fillStyle="#f2ece2";x.font='500 55px Newsreader, Georgia, serif';x.fillText(artist,28,79);
-        x.font='italic 49px Newsreader, Georgia, serif';x.fillText(title,28,146);
-        x.globalAlpha=.72;x.font='35px "DM Mono", monospace';x.fillText(year+" · PRINT",28,208);
+        x.fillStyle="#282421";x.font='600 55px "Hanken Grotesk", Arial, sans-serif';x.fillText(title,28,90,585);
       });
       allTex.add(lbl);labels[i].map=lbl;labels[i].opacity=1;labels[i].needsUpdate=true;
     }
@@ -144,14 +126,14 @@ export function buildHall(host:HTMLElement,signals:Signals):HallRoom {
   }
   let drag:{id:number;x:number;y:number;a:number;moved:boolean}|null=null;
   const down=(e:PointerEvent)=>{
-    if(e.pointerType==="touch"&&!interactive)return;
     if(e.button!==0)return;
     drag={id:e.pointerId,x:e.clientX,y:e.clientY,a:target,moved:false};
-    cvs.setPointerCapture(e.pointerId);
+    if(e.pointerType!=="touch"||interactive)cvs.setPointerCapture(e.pointerId);
   };
   const move=(e:PointerEvent)=>{
     if(!drag){cvs.style.cursor=hit(e.clientX,e.clientY)&&loaded?"pointer":interactive?"grab":"default";return;}
     if(e.pointerId!==drag.id)return;
+    if(e.pointerType==="touch"&&!interactive)return;
     const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
     if(Math.hypot(dx,dy)>6){if(!drag.moved&&active){back();drag.a=target;}drag.moved=true;}
     if(drag.moved){target=drag.a+(Math.abs(dx)>Math.abs(dy)?dx:dy)*(small.matches?.0042:.0022);glide=null;cvs.style.cursor="grabbing";queue();}
@@ -168,18 +150,19 @@ export function buildHall(host:HTMLElement,signals:Signals):HallRoom {
   const lost=()=>signals.error();
   cvs.addEventListener("pointerdown",down);cvs.addEventListener("pointermove",move);cvs.addEventListener("pointerup",up);cvs.addEventListener("pointercancel",cancel);
   cvs.addEventListener("wheel",wheel,{passive:false});cvs.addEventListener("webglcontextlost",lost);
-  let timeout=window.setTimeout(()=>{if(!dead&&!loaded)signals.error();},4200);
-  const loader=new T.TextureLoader();loader.setCrossOrigin("anonymous");loader.load(SHEET,tex=>{
-    if(dead){tex.dispose();return;}
-    allTex.add(tex);tex.colorSpace=T.SRGBColorSpace;const an=renderer.capabilities.getMaxAnisotropy();
-    for(let i=0;i<PRINTS.length;i++){
+  let timeout=window.setTimeout(()=>{if(!dead&&!loaded)signals.error();},8000);
+  void makeGalleryAtlas().then(atlas=>{
+    if(dead)return;
+    const tex=new T.CanvasTexture(atlas);allTex.add(tex);tex.colorSpace=T.SRGBColorSpace;
+    const an=renderer.capabilities.getMaxAnisotropy();
+    for(let i=0;i<GALLERY.length;i++){
       const c=crop(i);const t=tex.clone();t.repeat.set(c.w/W,c.h/H);t.offset.set(c.x/W,1-(c.y+c.h)/H);t.anisotropy=an;t.needsUpdate=true;
       allTex.add(t);surfaces[i].color.set("#ffffff");surfaces[i].map=t;surfaces[i].needsUpdate=true;
     }
     loaded=true;window.clearTimeout(timeout);
     const init=()=>{if(dead)return;paintLabels();const p=walk(target);pose={...p,a:p.a+.16,r:p.r-.35};tween(p,1400,true);signals.ready();};
     void Promise.race([document.fonts.ready,new Promise(resolve=>window.setTimeout(resolve,900))]).then(init);
-  },undefined,()=>{if(!dead){window.clearTimeout(timeout);signals.error();}});
+  }).catch(()=>{if(!dead){window.clearTimeout(timeout);signals.error();}});
   return {step,back,active:()=>active?.i??null,
     setInteractive(on){interactive=on;cvs.style.touchAction=on?"none":"pan-y";},
     view(i){const copies=hangings.filter(h=>h.i===i&&h.outer);copies.sort((x,y)=>Math.abs(near(x.a,pose.a)-pose.a)-Math.abs(near(y.a,pose.a)-pose.a));if(copies[0])focus(copies[0]);},

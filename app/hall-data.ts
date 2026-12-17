@@ -1,18 +1,38 @@
-export const SHEET = "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261204_135004_ea641fdd-5fce-4f49-b21e-971e0612822f.png&w=1744&q=85";
-export const W = 1744, H = 2336;
-export const PRINTS = [
-  ["Lantern Ghost","Edmund Greyle",2024,60,"A small ghost in a lace collar holds a lantern"],
-  ["Lady in Lilac","Agatha Thorne",2024,65,"A ghostly figure in a high-necked Victorian gown"],
-  ["The Swing","Percy Wick",2023,55,"A ghost swings between the roses"],
-  ["Mirror Guest","Hester Vane",2024,60,"A shy ghost peers through a gilded oval mirror"],
-  ["Night Tea","Ottoline Marsh",2023,55,"A ghost takes tea by candlelight"],
-  ["The Stairs","Silas Gloam",2024,60,"A little ghost waits at the top of a lantern-lit staircase"],
-  ["Moon Visitor","Beatrix Hollow",2022,55,"A ghost rests at a moonlit window"],
-  ["Candle Hour","Ambrose Pell",2024,60,"A small ghost holds a candle in a dim hallway"],
-  ["Last Waltz","Clementine Ash",2023,65,"Two ghosts waltz under a chandelier"],
+export const GALLERY = [
+  {file:"fabric", title:"Textile artwork", alt:"A colourful textile artwork depicting a house and its inhabitants"},
+  {file:"collage", title:"Mixed-media collage", alt:"Hand-shaped pieces of paper and fabric layered on a reflective gold background"},
+  {file:"garden", title:"The Orchard Garden", alt:"Neighbours and volunteers gathered in Longsight’s community garden"},
+  {file:"gathering", title:"Inside Longsight Art Space", alt:"Neighbours gathered around a long table inside Longsight Art Space"},
+  {file:"clay", title:"Clay workshop", alt:"Hand-shaped clay faces set out on a workshop table"},
+  {file:"festival", title:"At Crowcroft Park", alt:"Tents and visitors among the trees in Crowcroft Park"},
+  {file:"parade", title:"Neighbourhood parade", alt:"Neighbours carrying handmade signs at a community parade"},
+  {file:"dance", title:"Outdoor performance", alt:"A young performer dancing at an outdoor community event"},
 ] as const;
+
+export const galleryImage = (i:number) => "/art/longsight/" + GALLERY[i].file + ".webp";
+const tileWidth=512,tileHeight=384, columns=4;
+export const W=columns*tileWidth,H=Math.ceil(GALLERY.length/columns)*tileHeight;
+export const FRAME_W=1.72, FRAME_H=1.29;
 export function crop(i:number){
-  const [a,b]=[[0,576],[588,1159],[1169,1743]][i%3];
-  const [c,d]=[[0,767],[778,1536],[1546,2335]][Math.floor(i/3)];
-  return {x:a+6,y:c+6,w:b-a-12,h:d-c-12};
+  return {x:(i%columns)*tileWidth+1,y:Math.floor(i/columns)*tileHeight+1,w:tileWidth-2,h:tileHeight-2};
+}
+export async function makeGalleryAtlas(){
+  const atlas=document.createElement("canvas");atlas.width=W;atlas.height=H;
+  const g=atlas.getContext("2d");if(!g)throw new Error("Gallery image canvas unavailable");
+  const results=await Promise.all(GALLERY.map((_,i)=>new Promise<HTMLImageElement|null>(resolve=>{
+    const img=new Image();
+    img.onload=()=>resolve(img);
+    img.onerror=()=>resolve(null);
+    img.src=galleryImage(i);
+  })));
+  if(results.every(img=>!img))throw new Error("Gallery images could not load");
+  g.fillStyle="#edeae6";g.fillRect(0,0,W,H);
+  results.forEach((img,i)=>{
+    if(!img)return;
+    const c=crop(i), sourceRatio=img.naturalWidth/img.naturalHeight, tileRatio=tileWidth/tileHeight;
+    const sw=sourceRatio>tileRatio?img.naturalHeight*tileRatio:img.naturalWidth;
+    const sh=sourceRatio>tileRatio?img.naturalHeight:img.naturalWidth/tileRatio;
+    g.drawImage(img,(img.naturalWidth-sw)/2,(img.naturalHeight-sh)/2,sw,sh,c.x-1,c.y-1,tileWidth,tileHeight);
+  });
+  return atlas;
 }

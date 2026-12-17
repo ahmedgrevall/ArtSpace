@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import styles from "./museum-sequence.module.css";
-import { HauntedHall } from "./haunted-hall";
+import { LongsightGallery } from "./haunted-hall";
 
 const site = "https://www.longsightartspace.org.uk";
 const pages = { visit: site + "/visit-contact", programme: site + "/whats-on", story: site + "/our-story", about: site + "/about", hire: site + "/hire" };
@@ -237,7 +237,7 @@ export function MuseumSequence() {
     </section>
     <section className={styles.section} id="gallery-preview" data-palette="4" aria-labelledby="collection-title">
       <Heading id="collection-title" sub="Projects and perspectives">Collection Online</Heading>
-      <HauntedHall />
+      <LongsightGallery />
     </section>
     <section className={styles.section} id="spaces" data-palette="5" aria-labelledby="spaces-title">
       <Heading id="spaces-title" sub="Indoors and outdoors">The Art Space</Heading>

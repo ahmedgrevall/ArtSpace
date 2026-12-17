@@ -6,20 +6,7 @@ import { type Exhibit, photoAlt } from "./data";
 import style from "./index.module.css";
 
 export function ExhibitImage({ exhibit }: { exhibit: Exhibit }) {
-  if (exhibit.photo === "hall") return <div className={style.galleryGraphic} aria-hidden="true">
-    <svg viewBox="0 0 640 374" preserveAspectRatio="xMidYMid slice">
-      <defs><radialGradient id="hall-glow"><stop stopColor="#795b4b"/><stop offset="1" stopColor="#172129"/></radialGradient></defs>
-      <rect width="640" height="374" fill="url(#hall-glow)"/>
-      <path d="M0 363Q320 166 640 363v11H0Z" fill="#171119"/>
-      <path fill="none" stroke="#99765c" d="M0 46Q320 179 640 46M0 81Q320 191 640 81M0 343Q320 274 640 343" />
-      {[0,1,2,3,4].map(i => <g key={i} transform={"translate("+(40+i*121)+" "+(103+(2-Math.abs(2-i))*20)+")"}>
-        <rect width="78" height="96" fill="#1e1717" stroke="#bb8c52" strokeWidth="5"/>
-        <rect x="7" y="7" width="64" height="82" fill="#423543"/>
-        <path d="M17 74c10-9 7-20 9-30 3-25 34-28 33-3-1 16-11 20-6 34C39 62 34 85 17 74Z" fill="#d0bc9b" />
-        <path d="M30 43h4m9-2h4" stroke="#292028" strokeWidth="2" />
-      </g>)}
-    </svg>
-  </div>;
+  if (exhibit.photo === "hall") return <img src="/art/longsight/collage.webp" alt="A mixed-media collage from Longsight Art Space" loading="lazy" decoding="async" />;
   if (exhibit.photo) return <img src={"/art/longsight/" + exhibit.photo + ".webp"} alt={photoAlt[exhibit.photo] ?? ""} loading="lazy" decoding="async" />;
   return <div className={style.archiveGraphic} aria-hidden="true"><span>{exhibit.label.match(/\d{4}/)?.[0] ?? "LAS"}</span><small>LONGSIGHT / ARCHIVE</small></div>;
 }

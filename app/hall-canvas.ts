@@ -1,4 +1,4 @@
-import { crop, PRINTS, SHEET } from "./hall-data";
+import { crop, FRAME_H, FRAME_W, GALLERY, makeGalleryAtlas } from "./hall-data";
 import type { HallRoom } from "./hall-room";
 
 type P = [number,number,number];
@@ -11,18 +11,18 @@ const mix=(a:number,b:number,t:number)=>a+(b-a)*t;
 const around=(a:number,b:number)=>b+Math.atan2(Math.sin(a-b),Math.cos(a-b));
 const polar=(a:number,r:number,y:number):P=>[r*Math.cos(a),y,r*Math.sin(a)];
 const artists:Art[]=[
-  ...Array.from({length:36},(_,k)=>({i:k%9,a:k*step,outer:true})),
-  ...Array.from({length:24},(_,k)=>({i:(k+4)%9,a:(k+.5)*tau/24,outer:false})),
+  ...Array.from({length:36},(_,k)=>({i:k%GALLERY.length,a:k*step,outer:true})),
+  ...Array.from({length:24},(_,k)=>({i:(k+4)%GALLERY.length,a:(k+.5)*tau/24,outer:false})),
 ];
 const sectors=Array.from({length:100},(_,i)=>[i*tau/100,(i+1)*tau/100]);
 
-/** Same interactive camera and crop sheet with a software perspective projection when WebGL is unavailable. */
+/** Interactive camera and same-origin images with software projection when WebGL is unavailable. */
 export function buildCanvasHall(host:HTMLElement,signals:Signals):HallRoom {
   const canvas=document.createElement("canvas");
   const ctx=canvas.getContext("2d");if(!ctx)throw Error("Canvas is unavailable");
   const g=ctx;
   host.append(canvas);
-  const image=new Image();image.crossOrigin="anonymous";
+  let image:HTMLCanvasElement|null=null;
   const reduced=window.matchMedia("(prefers-reduced-motion: reduce)");
   let width=1,height=1,dpr=1,visible=false,interactive=false,dead=false,loaded=false;
   let active:Art|null=null,frame=0,last=0;
@@ -73,6 +73,7 @@ export function buildCanvasHall(host:HTMLElement,signals:Signals):HallRoom {
             y:mix(mix(q[0].y*q[0].z,q[1].y*q[1].z,u),mix(q[3].y*q[3].z,q[2].y*q[2].z,u),v)/zw,z:zw};
   }
   function tri(p:Projected,q:Projected,r:Projected,source:[number,number,number,number,number,number]){
+    if(!image)return;
     const [sx0,sy0,sx1,sy1,sx2,sy2]=source;
     const dx1=sx1-sx0,dy1=sy1-sy0,dx2=sx2-sx0,dy2=sy2-sy0,det=dx1*dy2-dx2*dy1;if(!det)return;
     const a=((q.x-p.x)*dy2-(r.x-p.x)*dy1)/det,c=((r.x-p.x)*dx1-(q.x-p.x)*dx2)/det;
@@ -96,10 +97,10 @@ export function buildCanvasHall(host:HTMLElement,signals:Signals):HallRoom {
     for(let i=0;i<sectors.length;i++){
       const [a,b]=sectors[i],veil=(i%2===0);
       if(Math.abs(around((a+b)/2,pos.a)-pos.a)>1.75)continue;
-      poly([polar(a,12.2,0),polar(b,12.2,0),polar(b,18,0),polar(a,18,0)],veil?"#29242b":"#2a252c");
-      poly([polar(a,12.2,6.2),polar(b,12.2,6.2),polar(b,18,6.2),polar(a,18,6.2)],"#211e26");
-      poly([polar(a,18,0),polar(b,18,0),polar(b,18,6.2),polar(a,18,6.2)],veil?"#2b2731":"#2c2832");
-      poly([polar(a,12.2,0),polar(b,12.2,0),polar(b,12.2,6.2),polar(a,12.2,6.2)],veil?"#26232d":"#27242e");
+      poly([polar(a,12.2,0),polar(b,12.2,0),polar(b,18,0),polar(a,18,0)],veil?"#eae8e4":"#eae8e5");
+      poly([polar(a,12.2,6.2),polar(b,12.2,6.2),polar(b,18,6.2),polar(a,18,6.2)],"#f7f6f4");
+      poly([polar(a,18,0),polar(b,18,0),polar(b,18,6.2),polar(a,18,6.2)],veil?"#fff":"#fefefe");
+      poly([polar(a,12.2,0),polar(b,12.2,0),polar(b,12.2,6.2),polar(a,12.2,6.2)],veil?"#f8f7f5":"#f8f7f6");
     }
     if(loaded)for(const item of artists){
       const theta=item.a, r=item.outer?17.90:12.3;
@@ -107,14 +108,11 @@ export function buildCanvasHall(host:HTMLElement,signals:Signals):HallRoom {
       const center=polar(theta,r,1.95);
       const side=item.outer?1:-1;const tx=-Math.sin(theta)*side,tz=Math.cos(theta)*side;
       const rect=(w:number,h:number,y=1.95)=>[[-w/2,y+h/2],[w/2,y+h/2],[w/2,y-h/2],[-w/2,y-h/2]].map(([x,y])=>cam([center[0]+x*tx,y,center[2]+x*tz]));
-      const local=rect(1.36,1.83);if(local.some(v=>v[2]<near))continue;
+      const local=rect(FRAME_W,FRAME_H);if(local.some(v=>v[2]<near))continue;
       const q=local.map(screen);if(q.every(v=>v.x<0)||q.every(v=>v.x>width)||q.every(v=>v.y<0)||q.every(v=>v.y>height))continue;
-      const cx=(q[0].x+q[1].x)/2,cy=(q[0].y+q[1].y)/2,span=Math.min(380,Math.max(13,Math.hypot(q[1].x-q[0].x,q[1].y-q[0].y)*1.13));
       const d=q.reduce((x,v)=>x+v.z,0)/4;
       things.push({z:d-.12,run:()=>{
-        const glow=g.createRadialGradient(cx,cy-2,0,cx,cy-2,span);glow.addColorStop(0,"#ffbd7799");glow.addColorStop(.55,"#eab16e2a");glow.addColorStop(1,"#eab16e00");
-        g.fillStyle=glow;g.fillRect(cx-span,cy-span,span*2,span*2);
-        path(rect(1.43,1.90).map(screen),"#b8893e");
+        path(rect(FRAME_W+.065,FRAME_H+.065).map(screen),"#282522");
         const art=crop(item.i);const grid=width<700?3:4;
         for(let v=0;v<grid;v++)for(let u=0;u<grid;u++){
           const a=u/grid,b=v/grid,c=(u+1)/grid,d=(v+1)/grid;
@@ -122,20 +120,17 @@ export function buildCanvasHall(host:HTMLElement,signals:Signals):HallRoom {
           const sx1=art.x+a*art.w,sx2=art.x+c*art.w,sy1=art.y+b*art.h,sy2=art.y+d*art.h;
           tri(p,r,s,[sx1,sy1,sx2,sy1,sx2,sy2]);tri(p,s,t,[sx1,sy1,sx2,sy2,sx1,sy2]);
         }
-        const fog=Math.max(0,Math.min(.88,(d-8)/42));if(fog)path(q,"rgba(38,35,44,"+fog+")");
-        const p=rect(.92,.37,.62)[0];if(p[2]>near){
-          const lab=screen(p);const fs=Math.min(19,Math.max(5,34/lab.z));
-          g.fillStyle="#f2ece2";g.font="500 "+fs+"px Newsreader, Georgia, serif";g.fillText(PRINTS[item.i][1],lab.x,lab.y);
-          g.font="italic "+fs+"px Newsreader, Georgia, serif";g.fillText(PRINTS[item.i][0],lab.x,lab.y+fs*1.1);
-          g.font=fs*.62+"px DM Mono, monospace";g.fillText(PRINTS[item.i][2]+" · PRINT",lab.x,lab.y+fs*2);
+        const fog=Math.max(0,Math.min(.30,(d-16)/65));if(fog)path(q,"rgba(250,248,245,"+fog+")");
+        const p=rect(FRAME_W,.18,1.95-FRAME_H/2-.23)[0];if(p[2]>near){
+          const lab=screen(p);const fs=Math.min(18,Math.max(4,36/lab.z));
+          g.fillStyle="#282421";g.font="600 "+fs+"px Hanken Grotesk, Arial, sans-serif";g.fillText(GALLERY[item.i].title,lab.x,lab.y);
         }
         hot.push({item,q});
       }});
     }
-    g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle="#26232c";g.fillRect(0,0,width,height);
+    g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle="#fff";g.fillRect(0,0,width,height);
     hot=[];things.sort((a,b)=>b.z-a.z).forEach(item=>item.run());
-    const vignette=g.createRadialGradient(width*.54,height*.49,width*.1,width*.54,height*.49,width*.66);
-    vignette.addColorStop(0,"#0f0d1100");vignette.addColorStop(1,"#100e1477");g.fillStyle=vignette;g.fillRect(0,0,width,height);
+
   }
   function run(now:number){
     frame=0;if(!visible||dead)return;
@@ -163,9 +158,10 @@ export function buildCanvasHall(host:HTMLElement,signals:Signals):HallRoom {
       if(signs.every(s=>s>=0)||signs.every(s=>s<=0))return h;
     }
   }
-  const down=(e:PointerEvent)=>{if((e.pointerType==="touch"&&!interactive)||e.button!==0)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,start:target,moved:false};canvas.setPointerCapture(e.pointerId);};
+  const down=(e:PointerEvent)=>{if(e.button!==0)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,start:target,moved:false};if(e.pointerType!=="touch"||interactive)canvas.setPointerCapture(e.pointerId);};
   const move=(e:PointerEvent)=>{
     if(!drag){canvas.style.cursor=hit(e)?"pointer":interactive?"grab":"default";return;}
+    if(e.pointerType==="touch"&&!interactive)return;
     const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>6){if(!drag.moved&&active){back();drag.start=target;}drag.moved=true;}
     if(drag.moved){motion=null;target=drag.start+(Math.abs(dx)>Math.abs(dy)?dx:dy)*(portrait()?.0042:.0022);schedule();}
   };
@@ -179,11 +175,10 @@ export function buildCanvasHall(host:HTMLElement,signals:Signals):HallRoom {
   };
   const wheel=(e:WheelEvent)=>{if(!interactive)return;e.preventDefault();if(active){back();return;}target-=e.deltaY*(e.deltaMode===1?33:1)*.0016;motion=null;schedule();};
   canvas.addEventListener("pointerdown",down);canvas.addEventListener("pointermove",move);canvas.addEventListener("pointerup",up);canvas.addEventListener("pointercancel",cancel);canvas.addEventListener("wheel",wheel,{passive:false});
-  const timer=window.setTimeout(()=>{if(!dead&&!loaded)signals.error();},5000);
-  image.onload=()=>{if(dead)return;loaded=true;clearTimeout(timer);intro();signals.ready();};
-  image.onerror=()=>{clearTimeout(timer);if(!dead)signals.error();};image.src=SHEET;
+  const timer=window.setTimeout(()=>{if(!dead&&!loaded)signals.error();},8000);
+  void makeGalleryAtlas().then(atlas=>{if(dead)return;image=atlas;loaded=true;clearTimeout(timer);intro();signals.ready();}).catch(()=>{clearTimeout(timer);if(!dead)signals.error();});
   return {step:stepBy,back,active:()=>active?.i??null,setInteractive(on){interactive=on;canvas.style.touchAction=on?"none":"pan-y";},
     view(i){const a=artists.filter(x=>x.i===i&&x.outer).sort((a,b)=>Math.abs(around(a.a,pos.a)-pos.a)-Math.abs(around(b.a,pos.a)-pos.a));if(a[0])focus(a[0]);},
-    destroy(){dead=true;clearTimeout(timer);image.onload=null;image.onerror=null;ro.disconnect();io.disconnect();if(frame)cancelAnimationFrame(frame);canvas.remove();}
+    destroy(){dead=true;clearTimeout(timer);image=null;ro.disconnect();io.disconnect();if(frame)cancelAnimationFrame(frame);canvas.remove();}
   };
 }
