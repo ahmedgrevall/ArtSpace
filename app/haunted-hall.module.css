@@ -2,9 +2,13 @@
 .gallery button{font:inherit;color:inherit;cursor:pointer}
 .gallery button:focus-visible{outline:2px solid #25211e!important;outline-offset:3px!important}
 .gallery button:disabled{opacity:.42;cursor:default}
-.toolbar{position:relative;z-index:2;display:flex;justify-content:center;align-items:center;gap:8px;padding:12px 18px;border-bottom:1px solid var(--rule);background:var(--paper)}
+.toolbar{position:relative;z-index:2;display:flex;justify-content:center;align-items:center;gap:8px;padding:12px 18px;border-bottom:1px solid #292420;background:#000;color:#fff}
 .toolbar button,.walk button,.arrows button,.close{background:#fff;border:1px solid #292420;border-radius:99px;min-height:44px;padding:7px 15px}
-.toolbar button[aria-pressed=true],.walk button[aria-pressed=true],.gallery button:not(:disabled):hover:is(.toolbar button,.walk button,.arrows button,.close){background:#292420;color:#fff}
+.toolbar button{background:transparent;border-color:#fff}
+.toolbar button[aria-pressed=false]:not(:disabled):hover{background:#292420}
+.toolbar button[aria-pressed=true]{background:#fff;color:#000}
+.gallery .toolbar button:focus-visible{outline-color:#fff!important}
+.walk button[aria-pressed=true],.gallery button:not(:disabled):hover:is(.walk button,.arrows button,.close){background:#292420;color:#fff}
 .room{position:relative;height:clamp(400px,70svh,810px);overflow:hidden;background:#e9d8bd}
 .room[hidden]{display:none}
 .canvas,.fallback{position:absolute;inset:0}
