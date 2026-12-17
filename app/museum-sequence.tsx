@@ -217,7 +217,7 @@ export function MuseumSequence() {
             <div className={styles.showCopy}><h3>{item.title}</h3><p>{item.sub}</p></div>
           </a>
         </article>)}</div>
-      <More href={pages.about}>All Exhibitions</More>
+      <More href="/exhibitions">All Exhibitions</More>
     </section>
     <section className={styles.section} id="events" data-palette="2" aria-labelledby="events-title">
       <Heading id="events-title" sub="Around Longsight">Events</Heading>

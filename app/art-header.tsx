@@ -18,10 +18,10 @@ const groups = [
     ["Contact Us", visit],
   ] },
   { title: "What’s On", links: [
-    ["Exhibitions", "/#exhibitions"], ["Events", "/#events"], ["Workshops", programme], ["Full Programme", programme],
+    ["Exhibitions", "/exhibitions"], ["Events", "/#events"], ["Workshops", programme], ["Full Programme", programme],
   ] },
   { title: "Dig Deeper", links: [
-    ["Longsight Journal", "/#journal"], ["Collection Online", "/#gallery-preview"], ["The Orchard Garden", story],
+    ["Longsight Journal", "/#journal"], ["Collection Online", "/exhibitions#online"], ["The Orchard Garden", story],
   ] },
   { title: "The Art Space", links: [
     ["About Longsight", about], ["Our Story", story], ["Explore the Space", "/#spaces"],
