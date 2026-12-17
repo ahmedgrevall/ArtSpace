@@ -38,7 +38,7 @@ export function HomeHero() {
       }
       const s = offset / height;
       const scale = s < .52
-        ? mix(.35, .83, between(s, 0, .52))
+        ? mix(.44, .83, between(s, 0, .52))
         : s < 1.14 ? mix(.83, 1.74, between(s, .52, 1.14))
           : mix(1.74, 2.21, between(s, 1.14, 1.48));
       const base = Math.max(width * .82, Math.min(width, height * 1.44));
@@ -108,8 +108,10 @@ export function HomeHero() {
           </video>
           <div className="art-film-shade" />
         </div>
-        <h1 id="hero-heading" className="art-hero-heading"><span><b>Explore</b></span><span><b>Art &amp; Culture</b></span></h1>
-        <a className="art-mobile-visit" href="#visit">Plan your visit</a>
+        <div className="art-hero-copy">
+          <h1 id="hero-heading" className="art-hero-heading"><span><b>Explore</b></span><span><b>Art &amp; Culture</b></span></h1>
+          <a className="art-mobile-visit" href="#visit">Plan your visit <svg aria-hidden="true" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M3 8h9m-4-4 4 4-4 4" /></svg></a>
+        </div>
         <a className="art-scroll-cue" href="#welcome" aria-label="Scroll to the ArtSpace introduction">↓</a>
         <span className="art-cue-label" aria-hidden="true">Scroll</span>
         <button type="button" className="art-media-control" onClick={togglePlayback}
