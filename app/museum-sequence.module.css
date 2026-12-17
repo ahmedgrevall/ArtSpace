@@ -23,7 +23,7 @@
 .showMedia{width:100%;aspect-ratio:1.713;position:relative;overflow:hidden}
 .showMedia img,.eventImage img,.slideImage img,.features img{transition:transform .45s cubic-bezier(.2,.65,.3,1)}
 .show a:hover img,.event a:hover img,.slide a:hover img{transform:scale(1.05)}
-.flag{position:absolute;top:var(--unit);left:var(--unit);padding:.52em .68em;background:#fff;color:#161616;font-size:clamp(9px,.72vw,14px);font-weight:750;letter-spacing:.065em;line-height:1}
+.flag{position:absolute;top:var(--unit);left:var(--unit);padding:.52em .68em;background:#221a2b;color:#fff;font-size:clamp(9px,.72vw,14px);font-weight:750;letter-spacing:.065em;line-height:1}
 .stamps{position:absolute;left:var(--unit);bottom:var(--unit);display:grid;justify-items:start;font-size:var(--minor);line-height:1.2}
 .stamps span{padding:.12em .30em;background:#fa4d87;color:#fff}.stamps span:last-child{background:#0085be}
 .showCopy{padding:var(--unit) var(--unit) 1.8vw;text-align:center;min-height:15vw}
@@ -32,7 +32,7 @@
 :is(.showCopy,.eventCopy,.slideCopy,.featureCopy) p{font-size:var(--small);line-height:1.5;margin-top:1.8vw}
 .more{margin-top:1.945vw;text-align:center}
 .oval{display:inline-grid;place-items:center;min-width:16.67vw;min-height:5.5556vw;padding:.55em 1.35em;border:1.7px solid currentColor;border-radius:50%;font-size:var(--minor);line-height:1.13;text-align:center;transition:color .15s,background .15s}
-.oval:is(:hover,:focus-visible){background:#fff;color:#151515;outline:0}
+.oval:is(:hover,:focus-visible){background:#201424;color:#fff;outline:1px solid #fff}
 .events{margin-inline:var(--unit)}
 .event{border-top:1.6px solid #fff}
 .event>a{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(2 * var(--unit));padding-block:var(--unit);align-items:start}
@@ -91,11 +91,12 @@
  .mobileColours i{position:absolute;inset:0;opacity:0}
  :global(html[data-art-contrast="high"]) .scene,:global(html[data-art-contrast="high"]) .mobileColours{background:#000}
  :global(html[data-art-contrast="high"]) .mobileColours i{visibility:hidden}
- .quick{display:block;height:auto;min-height:0;padding:0 0 min(18.75vw,94px);color:#141414}
+ .quick{display:block;height:auto;min-height:0;padding:0 0 min(18.75vw,94px);color:#fff}
  :global(html[data-art-contrast="high"]) .quick{color:#fff}
  .quick::after{display:none}
  .quick a{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;padding:min(3.125vw,18px) min(5.625vw,28px);font-size:min(5.625vw,28px)}
  .quick a:not(:last-child){border-bottom:1px solid currentColor}
+ .quick a{text-shadow:0 1px 3px #0009}
  .quick svg{display:block;width:min(8vw,40px);height:auto}
  .section{padding:min(8.75vw,44px) 0 min(12.5vw,64px);scroll-margin-top:70px}
  .heading{margin-bottom:min(7.5vw,38px)!important}

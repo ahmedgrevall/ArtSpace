@@ -3,7 +3,7 @@
 :root{--wine:#480d23;--orange:#ff4629;--paper:#f6f2e7;--ink:#100e0c;--gutter:6.2vw;--mast:120px;--font:"Hanken Grotesk",Arial,sans-serif;--reading-font:Newsreader,Georgia,serif}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font)}
+body{margin:0;background:#221a2b;color:#fff;font-family:var(--font)}
 button,input{font:inherit}
 button{color:inherit;cursor:pointer}
 a{color:inherit;text-decoration:none}
@@ -131,7 +131,7 @@ img{display:block;height:auto;max-width:100%}
 .art-visitor-grid img{width:100%;aspect-ratio:1.28;object-fit:cover}
 .art-visitor-grid p{text-transform:uppercase;font-size:13px;margin:1em 0 .35em}
 .art-visitor-grid h3{font-size:clamp(22px,3vw,50px);line-height:1.04;letter-spacing:-.05em;font-weight:500;margin:0}
-.art-footer{background:var(--wine);color:var(--orange);padding:6vw 0 3vw}
+.art-footer{background:var(--wine);color:#fff;padding:6vw 0 3vw}
 .art-footer-lead{display:flex;align-items:center;justify-content:space-between;gap:1.4rem;padding-bottom:4vw;border-bottom:1px solid currentColor}
 .art-footer-lead h2{font-size:clamp(32px,5.5vw,98px);font-weight:500;line-height:.93;letter-spacing:-.065em;margin:0;max-width:15ch}
 .art-footer-columns{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;padding:3vw 0}
@@ -139,7 +139,7 @@ img{display:block;height:auto;max-width:100%}
 .art-footer-columns a{display:block;margin:.6rem 0}
 .art-footer-base{padding-top:2vw;border-top:1px solid currentColor;display:flex;align-items:center;justify-content:space-between;gap:1rem}
 .art-footer a:hover{text-decoration:underline}
-.inner{padding:8vw var(--gutter);min-height:65vh;background:var(--paper);color:var(--wine)}
+.inner{padding:8vw var(--gutter);min-height:65vh;background:#221a2b;color:#fff}
 .inner h1{font:500 clamp(55px,10vw,140px)/.95 var(--font);letter-spacing:-.065em;margin:.24em 0}
 .inner h2{font:500 clamp(30px,4vw,60px)/1 var(--font);letter-spacing:-.045em}
 .eyebrow{font-size:12px;letter-spacing:2px}
@@ -184,7 +184,7 @@ html[data-art-contrast="high"] #welcome{--band-1:#0e0e0e!important;--band-2:#252
   .art-home .art-scroll-cue{top:auto;bottom:min(12.5vw,70px);left:50%;right:auto;translate:-50% 0;transform:none;color:white;opacity:1;font-size:44px}
   .art-home .art-cue-label{display:none}
   .art-home .art-mobile-visit{position:absolute;z-index:3;top:min(72vw,375px);left:50%;translate:-50% 0;display:grid;place-items:center;min-width:150px;min-height:50px;border:1.5px solid white;border-radius:50%;padding:.55em 1.35em;font-size:min(5vw,25px);text-align:center;animation:art-mobile-copy-in .85s cubic-bezier(.165,.84,.44,1) .45s both}
-  .art-home .art-mobile-visit:is(:focus-visible,:active){background:white;color:#141414}
+  .art-home .art-mobile-visit:is(:focus-visible,:active){background:#141414;color:#fff}
   .art-home .art-hero-pin .art-media-control{right:min(3.75vw,22px);bottom:min(3.75vw,22px);height:44px;min-width:44px;background:#000;border-radius:0}
 }
 @keyframes art-mobile-film-in{from{opacity:0}to{opacity:1}}
@@ -192,7 +192,12 @@ html[data-art-contrast="high"] #welcome{--band-1:#0e0e0e!important;--band-2:#252
 
 /* A painted gallery wall behind the original desktop film cutout. */
 @media(min-width:1024px){
-  .art-home .art-hero :is(.art-scroll-cue,.art-cue-label){color:#fff3cb}
+  .art-home .art-hero :is(.art-scroll-cue,.art-cue-label){color:#fff}
   html[data-art-contrast="high"] .art-home .art-hero{background:#111}
   html[data-art-contrast="high"] .art-home .art-hero :is(.art-scroll-cue,.art-cue-label){color:#fff}
 }
+
+.art-footer .art-outline{background:#20141e;color:#fff;border-color:#fff}
+.art-footer .art-outline:is(:hover,:focus-visible){background:#6e2440;color:#fff}
+.art-skip{background:#221a2b;color:#fff}
+.art-home .art-hero-heading,.art-home .art-scroll-cue{text-shadow:0 1px 5px #000b}

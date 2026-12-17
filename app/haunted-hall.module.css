@@ -21,7 +21,7 @@
 .currency{font:11px var(--mono);display:grid;place-items:center}
 .icon{position:relative;display:grid;place-items:center;width:34px;height:34px;font-size:24px!important}
 .icon svg,.meta svg{width:22px;height:22px}
-.icon b{position:absolute;right:-2px;top:-2px;background:var(--ink);color:var(--page);border-radius:100px;min-width:16px;min-height:16px;padding:2px;font:11px var(--mono);display:grid;place-items:center}
+.icon b{position:absolute;right:-2px;top:-2px;background:#3e3147;color:#fff;border-radius:100px;min-width:16px;min-height:16px;padding:2px;font:11px var(--mono);display:grid;place-items:center}
 .info{position:absolute;right:26px;top:64px;z-index:8;width:min(410px,90%);background:var(--page);color:var(--ink);padding:19px 48px 19px 20px;font-size:16px;border:1px solid var(--line)}
 .info button{position:absolute;right:15px;top:10px;font-size:26px}
 .room{position:relative;overflow:hidden;height:clamp(640px,91svh,990px);background:#26232c}
@@ -36,18 +36,18 @@
 .room[data-ready="true"] .veil{opacity:.23}
 .arrows{position:absolute;left:max(16px,calc(27 * var(--u)));top:29%;display:grid;gap:calc(10 * var(--u))}
 .hall .arrows button{width:max(44px,calc(50 * var(--u)));height:max(44px,calc(50 * var(--u)));border:1.5px solid var(--ink);border-radius:50%;font:22px var(--mono);line-height:1;transition:background .25s,color .25s}
-.hall .arrows button:not(:disabled):hover{background:var(--ink);color:var(--wall)}
+.hall .arrows button:not(:disabled):hover{background:#5b4864;color:#fff}
 .hint,.kicker,.mode,.captionRow button,.openPrint{font-family:var(--mono)!important;letter-spacing:.11em}
 .hint{position:absolute;right:max(16px,calc(27 * var(--u)));bottom:25.4%;text-align:right;font-size:max(11px,calc(10 * var(--u)));line-height:1.65;text-shadow:0 1px 5px #000}
 .mode{position:absolute;right:max(16px,calc(29 * var(--u)));bottom:19.3%;border:1px solid var(--line);border-radius:99px;display:flex;gap:2px;padding:2px;background:#27232db3}
 .hall .mode button{padding:0 12px;min-height:27px;border-radius:99px;font-size:10px}
-.hall .mode button[aria-pressed="true"],.hall .mode button:hover{background:var(--ink);color:var(--page)}
+.hall .mode button[aria-pressed="true"],.hall .mode button:hover{background:#5b4864;color:#fff}
 .caption{position:absolute;left:max(14px,calc(25 * var(--u)));bottom:max(28px,calc(30 * var(--u)));pointer-events:none}
 .kicker{font-size:max(11px,calc(11.5 * var(--u)));margin:0 0 10px 3px;text-shadow:0 1px 5px #000}
 .captionRow{display:flex;align-items:flex-end;gap:calc(26 * var(--u))}
 .hall .caption h3{font:600 clamp(75px,calc(150 * var(--u)),185px)/.86 var(--display);letter-spacing:.005em;white-space:nowrap;transform-origin:bottom left;filter:drop-shadow(0 3px 4px #0009)}
 .hall .caption button{pointer-events:auto;font-size:max(11px,calc(11*var(--u)));white-space:nowrap;border-bottom:1px solid;padding-bottom:3px;margin-bottom:8px}
-.hall .openPrint{position:absolute;left:50%;top:58%;transform:translate(-50%,-50%);padding:9px 14px;border-radius:999px;background:var(--ink);color:var(--page);font-size:11px;box-shadow:0 2px 6px #0006}
+.hall .openPrint{position:absolute;left:50%;top:58%;transform:translate(-50%,-50%);padding:9px 14px;border-radius:999px;background:#5b4864;color:#fff;font-size:11px;box-shadow:0 2px 6px #0006}
 .room[data-ready="true"] .caption>*{animation:appear .95s cubic-bezier(.2,.7,.2,1) .18s both}
 @keyframes appear{from{opacity:0;translate:0 85%}to{opacity:1;translate:0 0}}
 .catalogue{min-height:650px;padding:100px clamp(18px,3.35vw,64px) 65px;background:var(--page)}
@@ -86,14 +86,14 @@
 .printInfo fieldset{margin:0 0 17px;padding:0;border:0;min-width:0}.printInfo legend{font:11px var(--mono);letter-spacing:.08em;text-transform:uppercase;margin-bottom:9px}.printInfo legend span{color:var(--muted);text-transform:none;letter-spacing:normal}
 .chips{display:flex;gap:7px;flex-wrap:wrap}
 .hall .chips button{font:11px var(--mono);min-height:34px;padding:4px 11px;border:1px solid var(--line)}
-.hall .chips button[aria-pressed="true"]{background:var(--gold);color:#1f1d24;border-color:var(--gold)}
+.hall .chips button[aria-pressed="true"]{background:#6b4828;color:#fff;border-color:var(--gold)}
 .chips[data-frames="true"] button{display:grid;justify-items:center;align-content:space-between;gap:8px;min-width:98px;min-height:95px;padding:8px}
 .chips[data-frames="true"] .art{width:30px}
 .buy{display:flex;gap:18px;margin:27px 0}
 .stepper{display:inline-flex;align-items:center;justify-content:space-between;min-width:96px;border:1px solid var(--line);font:13px var(--mono)}
 .hall .stepper button{width:31px;height:44px}
-.hall .add{flex:1;background:var(--ink);color:#211e25;min-height:48px;font:500 17px var(--display);letter-spacing:.12em}
-.hall .add:hover{background:#e2d8c8}
+.hall .add{flex:1;background:#5b4864;color:#fff;min-height:48px;font:500 17px var(--display);letter-spacing:.12em}
+.hall .add:hover{background:#705979}
 .notes details{border-top:1px solid var(--line)}
 .notes details:last-child{border-bottom:1px solid var(--line)}
 .notes summary{display:flex;justify-content:space-between;align-items:center;min-height:45px;cursor:pointer}
@@ -110,7 +110,7 @@
 .bagLine strong,.bagLine em,.bagLine>div>span{display:block}.bagLine>div>span{margin:4px 0;font:11px var(--mono)}
 .bagLine>button{font-size:24px!important;min-height:30px}
 .bagFooter{border-top:1px solid var(--line);padding-top:15px}.bagFooter>div{display:flex;justify-content:space-between;margin-bottom:13px}
-.hall .bagFooter button{display:block;width:100%;min-height:45px;background:var(--ink);color:#211e25;font:500 15px var(--display);letter-spacing:.08em}
+.hall .bagFooter button{display:block;width:100%;min-height:45px;background:#5b4864;color:#fff;font:500 15px var(--display);letter-spacing:.08em}
 .hall .empty{padding:36px 0;text-align:center;font:12px var(--mono);color:var(--muted)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media(max-width:819px),(orientation:portrait) and (max-width:1100px),(orientation:landscape) and (max-height:500px){
@@ -137,3 +137,5 @@
  .arrows{left:auto;right:16px;bottom:24px}.mode{top:56px;bottom:auto}
 }
 @media(prefers-reduced-motion:reduce){.hall *, .hall *::before, .hall *::after{transition:none!important;animation:none!important}}
+
+.hall{--ink:#fff;--muted:#fff}
