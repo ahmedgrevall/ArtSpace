@@ -103,8 +103,8 @@ export function HomeHero() {
       <div className="art-hero-pin">
         <div className="art-aperture" aria-hidden="true">
           <video ref={film} muted loop playsInline preload="metadata"
-            poster="/art/hero-poster.webp" onPlay={() => setPaused(false)} onPause={() => setPaused(true)}>
-            <source src="/art/hero.mp4" type="video/mp4" />
+            poster="/art/longsight-hero-poster.webp" onPlay={() => setPaused(false)} onPause={() => setPaused(true)}>
+            <source src="/art/longsight-hero.mp4" type="video/mp4" />
           </video>
           <div className="art-film-shade" />
         </div>
