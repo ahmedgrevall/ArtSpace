@@ -53,6 +53,7 @@ export function ArtHeader() {
   const pathname = usePathname();
   const home = pathname === "/";
   const [lined, setLined] = useState(false);
+  const [pastHero, setPastHero] = useState(false);
   const [open, setOpen] = useState(false);
   const [entered, setEntered] = useState(false);
   const [expanded, setExpanded] = useState<number | null>(null);
@@ -66,15 +67,28 @@ export function ArtHeader() {
   const frame = useRef<number | null>(null);
 
   useEffect(() => {
+    const hero = home ? document.querySelector<HTMLElement>(".art-home .art-hero") : null;
+    const start = document.getElementById("visit");
+    let scrollFrame = 0;
     const update = () => {
-      const start = document.getElementById("visit");
-      const y = window.scrollY;
-      setLined(!home || (start ? start.getBoundingClientRect().top < 76 : y > window.innerHeight * .85));
+      scrollFrame = 0;
+      // Use the entire hero, not the pinned frame, so the reveal stays clear.
+      setPastHero(Boolean(hero && hero.getBoundingClientRect().bottom <= 0));
+      setLined(!home || (start ? start.getBoundingClientRect().top < 76 : window.scrollY > window.innerHeight * .85));
+    };
+    const schedule = () => {
+      if (!scrollFrame) scrollFrame = requestAnimationFrame(update);
     };
     update();
-    window.addEventListener("scroll",update,{passive:true});
-    window.addEventListener("resize",update,{passive:true});
-    return () => {window.removeEventListener("scroll",update);window.removeEventListener("resize",update);};
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule, { passive: true });
+    window.addEventListener("pageshow", schedule);
+    return () => {
+      cancelAnimationFrame(scrollFrame);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      window.removeEventListener("pageshow", schedule);
+    };
   }, [home]);
   useEffect(() => {
     try {
@@ -126,7 +140,7 @@ export function ArtHeader() {
   }
   return <>
     <a className="art-skip" href="#main-content">Skip to content</a>
-    <header className={styles.bar} data-home={home} data-lined={lined}>
+    <header className={styles.bar} data-home={home} data-lined={lined} data-past-hero={pastHero}>
       <Link href="/" aria-label="Longsight Art Space home" className={styles.wordmark}><span aria-hidden="true">LONGSIGHT<br />ART SPACE</span></Link>
       <div className={styles.utilities}>
         <Link className={styles.outline} href="/#get-involved">Get Involved</Link>
